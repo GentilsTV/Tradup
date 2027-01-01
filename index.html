@@ -51,6 +51,11 @@ nav{position:sticky;top:0;z-index:99;background:var(--fond);border-bottom:1px so
 .wrap{max-width:960px;margin:auto;padding:32px 20px 80px}
 .bloc{margin-top:56px}
 #tvChart{height:480px}
+.actifs{display:flex;gap:6px;margin:0 -20px 14px;padding:3px 20px;overflow-x:auto;scrollbar-width:none}
+.actifs::-webkit-scrollbar{display:none}
+.actifs button{flex-shrink:0;min-height:42px;padding:0 13px;background:none;border:0;border-radius:8px;color:var(--gris);font-size:15px;white-space:nowrap}
+.actifs button:hover{color:var(--encre)}
+.actifs button[aria-pressed=true]{background:var(--voile);color:var(--encre);font-weight:600}
 
 /* Boutons et champs */
 .btn{border:0;border-radius:8px;padding:12px 18px;min-height:46px;font-weight:600;background:var(--voile)}
@@ -152,6 +157,8 @@ td small{display:block;font-weight:400;color:var(--gris);font-size:13px;white-sp
   td,th{padding-right:7px}
   .suppr{padding:6px 4px}
 }
+@media(max-width:600px){.actifs{gap:2px}.actifs button{padding:0 8px;font-size:14px}}
+@media(max-width:370px){.nav-in{gap:10px}.nav-links{gap:12px}}
 @media(max-width:350px){.nav-links{gap:11px}.nav-links button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -172,6 +179,7 @@ td small{display:block;font-weight:400;color:var(--gris);font-size:13px;white-sp
 <!-- ACCUEIL -->
 <section id="accueil" class="page active">
 <div class="wrap">
+<div id="choixActif" class="actifs" role="group" aria-label="Actif affiché sur le graphique"></div>
 <div id="tvChart"></div>
 <div id="freeSignalBox" class="bloc"></div>
 <div id="journalPublic" class="bloc journal"></div>
@@ -220,7 +228,29 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let msgTimer;
 function message(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove('on'),3500)}
 
-if(window.TradingView) new TradingView.widget({"autosize":true,"symbol":"OANDA:XAUUSD","interval":"15","timezone":"Africa/Abidjan","theme":"light","locale":"fr","container_id":"tvChart"});
+// ========= GRAPHIQUE =========
+// Pour ajouter un actif : une ligne avec son nom et son symbole TradingView
+const graphiques=[
+  {nom:"Or",symbole:"OANDA:XAUUSD"},
+  {nom:"EUR/USD",symbole:"OANDA:EURUSD"},
+  {nom:"GBP/USD",symbole:"OANDA:GBPUSD"},
+  {nom:"Bitcoin",symbole:"BITSTAMP:BTCUSD"},
+  {nom:"Nasdaq",symbole:"OANDA:NAS100USD"}
+];
+function afficherGraphique(symbole){
+  $('choixActif').innerHTML=graphiques.map(g=>`<button aria-pressed="${g.symbole===symbole}" data-symbole="${g.symbole}">${g.nom}</button>`).join('');
+  $('tvChart').innerHTML='';
+  if(window.TradingView) new TradingView.widget({"autosize":true,"symbol":symbole,"interval":"15","timezone":"Africa/Abidjan","theme":"light","locale":"fr","allow_symbol_change":true,"container_id":"tvChart"});
+  else $('tvChart').innerHTML='<p class="vide">Le graphique n\'a pas pu se charger. Recharge la page.</p>';
+}
+$('choixActif').addEventListener('click',e=>{
+  const sy=e.target.dataset.symbole;if(!sy)return;
+  const x=$('choixActif').scrollLeft;
+  afficherGraphique(sy);$('choixActif').scrollLeft=x;
+  try{localStorage.setItem('tradup_graphique',sy)}catch(_){}
+});
+let dernierActif=null;try{dernierActif=localStorage.getItem('tradup_graphique')}catch(_){}
+afficherGraphique(graphiques.some(g=>g.symbole===dernierActif)?dernierActif:graphiques[0].symbole);
 
 document.addEventListener('keydown',e=>{if((e.ctrlKey&&['s','p','u','c'].includes(e.key.toLowerCase()))||e.key==='PrintScreen'){e.preventDefault();message('Contenu protégé TRADUP')}});
 
