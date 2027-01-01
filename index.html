@@ -48,7 +48,7 @@ nav{position:sticky;top:0;z-index:99;background:var(--fond);border-bottom:1px so
 /* Structure */
 .page{display:none;min-height:85vh}
 .page.active{display:block}
-.wrap{max-width:960px;margin:auto;padding:32px 20px 80px}
+.wrap{max-width:960px;margin:auto;padding:32px 20px 104px}
 .bloc{margin-top:56px}
 #tvChart{height:480px}
 .actifs{display:flex;gap:6px;margin:0 -20px 14px;padding:3px 20px;overflow-x:auto;scrollbar-width:none}
@@ -136,8 +136,15 @@ td small{display:block;font-weight:400;color:var(--gris);font-size:13px;white-sp
 .wave:hover{background:#2b313b}
 .blur{filter:blur(10px);opacity:.45;pointer-events:none;max-height:520px;overflow:hidden}
 
+/* Service client : bulle ronde, le nom se replie au défilement */
+.aide{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;height:60px;border-radius:30px;background:var(--or);color:var(--encre);font-size:15px;font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(20,24,31,.22)}
+.aide:hover{background:var(--or-fonce)}
+.aide svg{flex-shrink:0;margin:0 16px}
+.aide span{max-width:190px;margin-left:-4px;padding-right:20px;overflow:hidden;white-space:nowrap;transition:max-width .25s,padding .25s,margin .25s,opacity .15s}
+.aide.replie span{max-width:0;margin-left:0;padding-right:0;opacity:0}
+
 /* Message */
-#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;width:max-content;max-width:calc(100vw - 40px);background:var(--encre);color:#fff;font-size:15px;padding:12px 18px;border-radius:8px;visibility:hidden;opacity:0;transition:opacity .15s}
+#msg{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;width:max-content;max-width:calc(100vw - 40px);background:var(--encre);color:#fff;font-size:15px;padding:12px 18px;border-radius:8px;visibility:hidden;opacity:0;transition:opacity .15s}
 #msg.on{visibility:visible;opacity:1}
 
 @media(max-width:700px){
@@ -201,6 +208,10 @@ td small{display:block;font-weight:400;color:var(--gris);font-size:13px;white-sp
 
 <!-- PREMIUM -->
 <section id="premium" class="page"><div class="wrap" id="premiumRoot"></div></section>
+
+<a class="aide" id="aide" href="https://www.vdooz.site/?n=2250707133736" target="_blank" rel="noopener" aria-label="Service client TRADUP">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M14 3C7.4 3 2 7.5 2 13.100c0 3.100 1.700 5.900 4.300 7.700L5.500 25.500l5.200-2.700c1.050.25 2.150.4 3.300.4 6.600 0 12-4.500 12-10.100S20.600 3 14 3zM8.700 11.500a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300zm5.300 0a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300zm5.300 0a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300z"/></svg>
+<span>Service client TRADUP</span></a>
 
 <div id="msg" role="status"></div>
 
@@ -459,6 +470,11 @@ function horsLigne(){
   const t=document.querySelector('#freeSignalBox .sub');if(t)t.textContent='Connexion au serveur impossible. Recharge la page.';
   $('premiumRoot').innerHTML='<h1>Premium</h1><p class="sub">Connexion au serveur impossible. Vérifie ton internet puis recharge la page.</p>';
 }
+
+// ========= BULLE SERVICE CLIENT =========
+const replierAide=()=>$('aide').classList.add('replie');
+window.addEventListener('scroll',replierAide,{once:true,passive:true});
+setTimeout(replierAide,5000);
 
 // ========= NAVIGATION =========
 function showPage(p){
