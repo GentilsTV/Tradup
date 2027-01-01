@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>TRADUP - Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== COULEURS : tout le look se règle ici ===== */
+:root{
+  --fond:#ffffff;
+  --voile:#f5f6f7;
+  --trait:#e6e8eb;
+  --encre:#14181f;
+  --gris:#666d78;
+  --or:#f2bd1d;
+  --or-fonce:#dda908;
+  --achat:#0b7f57;
+  --vente:#c4352b;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+input,select{-webkit-user-select:text;user-select:text}
+h1,h2,p{margin:0}
+h1{font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
+.sub{color:var(--gris);font-size:15px;margin-top:4px}
+.buy{color:var(--achat)}.sell{color:var(--vente)}
+
+/* Navigation */
+nav{position:sticky;top:0;z-index:99;background:var(--fond);border-bottom:1px solid var(--trait)}
+.nav-in{max-width:960px;margin:auto;padding:0 20px;height:60px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-weight:700;font-size:18px;letter-spacing:-.02em}
+.logo span{background:var(--or);padding:1px 5px;margin-left:2px;border-radius:4px}
+.nav-links{display:flex;gap:24px;height:100%}
+.nav-links button{background:none;border:0;border-bottom:2px solid transparent;padding:2px 0 0;color:var(--gris);font-size:15px;white-space:nowrap}
+.nav-links button:hover{color:var(--encre)}
+.nav-links button.active{color:var(--encre);font-weight:600;border-color:var(--or)}
+
+/* Structure */
+.page{display:none;min-height:85vh}
+.page.active{display:block}
+.wrap{max-width:960px;margin:auto;padding:32px 20px 80px}
+.bloc{margin-top:56px}
+#tvChart{height:480px}
+
+/* Boutons et champs */
+.btn{border:0;border-radius:8px;padding:12px 18px;min-height:46px;font-weight:600;background:var(--voile)}
+.btn:hover{background:var(--trait)}
+.btn.or{background:var(--or)}
+.btn.or:hover{background:var(--or-fonce)}
+.btn.large{width:100%}
+.lien{background:none;border:0;padding:8px 0;color:var(--gris);font-size:14px;text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:4px}
+.lien:hover{color:var(--encre);text-decoration-color:currentColor}
+.champ{display:block;font-size:14px;color:var(--gris);min-width:0}
+.champ input,.champ select{display:block;width:100%;min-width:0;height:46px;margin-top:4px;padding:0 12px;font-size:16px;color:var(--encre);background:var(--fond);border:1px solid #cfd3d8;border-radius:8px;-webkit-appearance:none;appearance:none}
+.champ select{padding-right:32px;background:var(--fond) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23666d78' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.champ input:focus,.champ select:focus{outline:2px solid var(--encre);outline-offset:-1px}
+::placeholder{color:#8b919b;opacity:1}
+
+
+/* Admin */
+body{-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
+.logo small{font-weight:400;font-size:14px;color:var(--gris);margin-left:8px;letter-spacing:0}
+.acces{max-width:360px;margin:64px auto;padding:0 20px;display:grid;gap:14px}
+.tete{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.note{color:var(--gris);font-size:14px;margin-top:4px}
+.note.alerte{color:var(--vente)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:20px 64px;margin-top:20px}
+.cote h3{margin:0;font-size:17px;font-weight:600}
+.cote .champ{margin-top:12px}
+.court{max-width:220px;margin-top:20px}
+.coche{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}
+.coche input{width:20px;height:20px;margin:0;accent-color:var(--encre)}
+.valider{margin-top:20px}
+.actif{display:grid;grid-template-columns:1.2fr .9fr 1fr 1fr 1fr 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--trait)}
+.actif .note{grid-column:1/-1;margin:0}
+.ajoutcours{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.rang{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--trait)}
+.rang>div:first-child{min-width:0;overflow-wrap:anywhere}
+.rang b{font-weight:600}
+.rang small{display:block;color:var(--gris);font-size:14px}
+.rangs{margin-top:20px;border-top:1px solid var(--trait)}
+.actions{display:flex;gap:16px;align-items:center;flex-shrink:0}
+.actions .btn{padding:8px 14px;min-height:40px;font-size:15px}
+.ref{font-weight:600;color:var(--encre)}
+.vide{color:var(--gris);padding:20px 0;margin:0}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;width:max-content;max-width:calc(100vw - 40px);background:var(--encre);color:#fff;font-size:15px;padding:12px 18px;border-radius:8px;visibility:hidden;opacity:0;transition:opacity .15s}
+#msg.on{visibility:visible;opacity:1}
+@media(max-width:700px){
+  .nav-in{height:56px}
+  .nav-links{gap:16px}
+  .wrap{padding-top:24px}
+  h1{font-size:28px}
+  .deux{gap:20px}
+  .actif{grid-template-columns:1fr 1fr 1fr}
+  .ajoutcours{grid-template-columns:1fr}
+  .valider{width:100%}
+  .client{flex-direction:column;align-items:stretch;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<form id="loginBox" class="acces" onsubmit="event.preventDefault();loginAdmin()">
+  <div><h1>Admin TRADUP</h1><p class="sub" id="loginStatus">Chargement…</p></div>
+  <label class="champ">Email<input id="adminEmail" type="email" autocomplete="username"></label>
+  <label class="champ">Mot de passe<input id="adminPass" type="password" autocomplete="current-password"></label>
+  <button class="btn or large">Se connecter</button>
+</form>
+
+<div id="adminPanel" hidden>
+<nav><div class="nav-in">
+  <div class="logo">TRAD<span>UP</span><small>Admin</small></div>
+  <div class="nav-links">
+    <button data-page="signaux" class="active">Signaux</button>
+    <button data-page="cours">Cours</button>
+    <button data-page="clients">Clients</button>
+  </div>
+</div></nav>
+
+<!-- SIGNAUX -->
+<section id="signaux" class="page active"><div class="wrap">
+  <div class="tete"><div><h1>Signal gratuit</h1><p class="sub" id="etatGratuit"></p></div><button class="lien" onclick="logoutAdmin()">Déconnexion</button></div>
+  <label class="champ court">Actif<input id="f_actif"></label>
+  <div class="deux">
+    <div class="cote"><h3 class="buy">BUY</h3>
+      <label class="champ">Entrée<input id="f_buy_entry" inputmode="decimal"></label>
+      <label class="champ">Stop loss<input id="f_buy_sl" inputmode="decimal"></label>
+      <label class="champ">Take profit<input id="f_buy_tp" inputmode="decimal"></label>
+      <p class="note" id="f_buy_note"></p>
+      <label class="coche"><input type="checkbox" id="f_buy_active">Signal actif</label>
+    </div>
+    <div class="cote"><h3 class="sell">SELL</h3>
+      <label class="champ">Entrée<input id="f_sell_entry" inputmode="decimal"></label>
+      <label class="champ">Stop loss<input id="f_sell_sl" inputmode="decimal"></label>
+      <label class="champ">Take profit<input id="f_sell_tp" inputmode="decimal"></label>
+      <p class="note" id="f_sell_note"></p>
+      <label class="coche"><input type="checkbox" id="f_sell_active">Signal actif</label>
+    </div>
+  </div>
+  <p class="note">Un signal décoché reste visible sur le site, barré et marqué « annulé ».</p>
+  <button class="btn or valider" onclick="saveFreeSignal()">Publier le signal gratuit</button>
+
+  <div class="bloc">
+    <h2>Signaux premium</h2><p class="sub" id="etatPremium"></p>
+    <div id="premiumSignalsForm" class="rangs"></div>
+    <button class="btn or valider" onclick="savePremiumSignals()">Publier les signaux premium</button>
+  </div>
+</div></section>
+
+<!-- COURS -->
+<section id="cours" class="page"><div class="wrap">
+  <h1>Cours</h1>
+  <div id="blocfree" style="margin-top:28px"></div>
+  <div id="blocpremium" class="bloc"></div>
+</div></section>
+
+<!-- CLIENTS -->
+<section id="clients" class="page"><div class="wrap">
+  <div class="tete"><div><h1>Clients</h1><p class="sub" id="etatClients"></p></div><button class="lien" onclick="exportData()">Exporter en JSON</button></div>
+  <div id="usersAdmin" class="rangs"></div>
+</div></section>
+</div>
+
+<div id="msg" role="status"></div>
+
+<script type="module" onerror="document.getElementById('loginStatus').textContent='Connexion au serveur impossible. Vérifie ton internet puis recharge la page.'">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCJQdnuaSSZYWEc5bP5JWKxSBgTmDhrxJY",
+  authDomain: "tradup-3f2b3.firebaseapp.com",
+  projectId: "tradup-3f2b3",
+  storageBucket: "tradup-3f2b3.firebasestorage.app",
+  messagingSenderId: "427263599854",
+  appId: "1:427263599854:web:699150f194e087b1ed7fff",
+  measurementId: "G-EJDMN5HLH1"
+});
+isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
+const auth = getAuth(app), db = getFirestore(app);
+
+// ========= OUTILS =========
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aujourdhui = () => new Date().toLocaleDateString('fr-FR');
+let msgTimer;
+function message(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove('on'),3500)}
+async function enregistrer(fn, ok){
+  try { await fn(); message(ok); return true; }
+  catch (e) {
+    console.error(e);
+    message(e.code === 'permission-denied' ? 'Refusé par les règles Firestore.' : 'Non enregistré. Vérifie ta connexion et réessaie.');
+    return false;
+  }
+}
+
+// ========= VALEURS DE DÉPART (tant que rien n'est publié) =========
+const ACTIFS = ["XAUUSD","EURUSD","GBPUSD","BTCUSD","NASDAQ"];
+const DEPART = {
+  free: [
+    {id:1,titre:"Bases du Trading",desc:"Intro débutant",fichier:"pdfs/gratuit1.pdf",duree:"45 min"},
+    {id:2,titre:"Risk Management",desc:"Gestion risque",fichier:"pdfs/gratuit2.pdf",duree:"30 min"},
+    {id:3,titre:"Support & Résistance",desc:"Niveaux clés",fichier:"pdfs/gratuit3.pdf",duree:"50 min"},
+    {id:4,titre:"Psychologie",desc:"Mindset gagnant",fichier:"pdfs/gratuit4.pdf",duree:"35 min"}
+  ],
+  premium: [
+    {id:1,titre:"SMC Avancé Complet",desc:"Smart Money Concept pro",fichier:"pdfs/smc-avance.pdf",duree:"2h10"},
+    {id:2,titre:"OR & Killzone PRO",desc:"Stratégie OR 7h-11h",fichier:"pdfs/or-pro.pdf",duree:"1h45"},
+    {id:3,titre:"Risk Management Elite",desc:"Modèle 1% pro",fichier:"pdfs/risk-pro.pdf",duree:"1h20"},
+    {id:4,titre:"Psychologie Elite",desc:"Journal mental",fichier:"pdfs/psy-pro.pdf",duree:"55 min"}
+  ]
+};
+const state = { freeSignal:null, premiumSignals:[], courses:{free:[],premium:[]}, publie:{free:false,premium:false}, users:[] };
+
+// ========= CONNEXION =========
+let unsubs = [], refus = '';
+const clearSubs = () => { unsubs.forEach(f => f()); unsubs = []; };
+function showLoginBox(msg){ clearSubs(); $('adminPanel').hidden = true; $('loginBox').hidden = false; $('loginStatus').textContent = msg; }
+
+window.loginAdmin = async () => {
+  const email = $('adminEmail').value.trim(), pass = $('adminPass').value;
+  if (!email || !pass) { $('loginStatus').textContent = "Remplis l'email et le mot de passe."; return; }
+  refus = '';
+  $('loginStatus').textContent = 'Connexion en cours…';
+  try { await signInWithEmailAndPassword(auth, email, pass); $('adminPass').value = ''; }
+  catch (e) {
+    $('loginStatus').textContent = e.code === 'auth/too-many-requests' ? "Trop d'essais. Réessaie dans quelques minutes."
+      : e.code === 'auth/network-request-failed' ? 'Pas de connexion internet.' : 'Email ou mot de passe incorrect.';
+  }
+};
+window.logoutAdmin = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { showLoginBox(refus || 'Connecte-toi pour gérer le site.'); return; }
+  try {
+    const snap = await getDoc(doc(db, 'admins', user.uid));
+    if (snap.exists() && snap.data().active === true) { $('loginBox').hidden = true; $('adminPanel').hidden = false; startListeners(); return; }
+    refus = `Ce compte n'est pas admin. Son identifiant : ${user.uid}`;
+  } catch (e) { console.error(e); refus = 'Impossible de vérifier tes droits. Vérifie ta connexion et les règles Firestore.'; }
+  await signOut(auth);
+});
+
+function startListeners(){
+  clearSubs();
+  const err = e => { console.error(e); message('Lecture impossible : ' + (e.code || 'erreur')); };
+  const items = s => Array.isArray(s.data()?.items) ? s.data().items : [];
+  unsubs.push(
+    onSnapshot(doc(db,'signals','free'), s => { state.freeSignal = s.exists() ? s.data() : null; fillFreeSignalForm(); }, err),
+    onSnapshot(doc(db,'signals','premium'), s => {
+      state.premiumSignals = items(s);
+      $('etatPremium').textContent = !s.exists() ? 'Rien de publié pour le moment.' : s.data().date ? `Publiés le ${s.data().date}` : 'Publiés';
+      fillPremiumSignalsForm();
+    }, err),
+    ...['free','premium'].map(k => onSnapshot(doc(db,'courses',k), s => {
+      state.publie[k] = s.exists(); state.courses[k] = s.exists() ? items(s) : DEPART[k]; renderCourses(k);
+    }, err)),
+    onSnapshot(collection(db,'users'), s => { state.users = s.docs.map(d => ({...d.data(), id:d.id})); renderUsers(); }, err)
+  );
+}
+
+// ========= PRIX =========
+const prix = id => $(id).value.trim().replace(/\s/g,'').replace(',','.');
+// Calcule le ratio et vérifie que stop et objectif sont du bon côté
+function analyse(type, e, sl, tp){
+  if (!e && !sl && !tp) return { vide:true, texte:'' };
+  if (![e,sl,tp].every(v => v !== '' && isFinite(v))) return { erreur:true, texte:'Entrée, stop loss et take profit sont obligatoires, en chiffres.' };
+  const [E,S,T] = [e,sl,tp].map(Number);
+  if (type === 'BUY' ? !(S < E && E < T) : !(T < E && E < S))
+    return { erreur:true, texte: type === 'BUY' ? "Pour un BUY : stop sous l'entrée, objectif au-dessus." : "Pour un SELL : stop au-dessus de l'entrée, objectif en dessous." };
+  const rr = '1:' + (Math.round(Math.abs(T-E)/Math.abs(E-S)*10)/10);
+  return { rr, texte:'Ratio calculé : ' + rr };
+}
+function noter(el, a){ el.textContent = a.texte; el.classList.toggle('alerte', !!a.erreur); }
+
+// ========= SIGNAL GRATUIT =========
+const lireCote = t => { const p = `f_${t}_`; return { entry:prix(p+'entry'), sl:prix(p+'sl'), tp:prix(p+'tp') }; };
+const analyseCote = t => { const c = lireCote(t); return analyse(t.toUpperCase(), c.entry, c.sl, c.tp); };
+function fillFreeSignalForm(){
+  const fs = state.freeSignal;
+  $('etatGratuit').textContent = fs ? `En ligne, publié le ${fs.date || '-'}` : 'Rien de publié pour le moment.';
+  $('f_actif').value = fs?.actif || 'XAUUSD';
+  ['buy','sell'].forEach(t => {
+    ['entry','sl','tp'].forEach(k => $(`f_${t}_${k}`).value = fs?.[t]?.[k] || '');
+    $(`f_${t}_active`).checked = fs ? Boolean(fs[t]?.active) : true;
+    noter($(`f_${t}_note`), analyseCote(t));
+  });
+}
+['buy','sell'].forEach(t => ['entry','sl','tp'].forEach(k => $(`f_${t}_${k}`).addEventListener('input', () => noter($(`f_${t}_note`), analyseCote(t)))));
+
+window.saveFreeSignal = () => {
+  const fs = { actif: $('f_actif').value.trim().toUpperCase() || 'XAUUSD', date: aujourdhui(), updatedAt: serverTimestamp() };
+  for (const t of ['buy','sell']) {
+    const a = analyseCote(t);
+    if (a.erreur) { message(`${t.toUpperCase()} : corrige les prix avant de publier.`); return; }
+    fs[t] = { ...lireCote(t), rr: a.rr || '', active: $(`f_${t}_active`).checked && !a.vide };
+  }
+  return enregistrer(() => setDoc(doc(db,'signals','free'), fs), 'Signal gratuit publié');
+};
+
+// ========= SIGNAUX PREMIUM =========
+const STATUTS = ['Live','Attente','Clôturé'];
+const statut = s => /live/i.test(s||'') ? 'Live' : /cl[oô]t/i.test(s||'') ? 'Clôturé' : 'Attente';
+const lirePremium = i => ({ actif:$(`ps_actif_${i}`).value.trim().toUpperCase(), type:$(`ps_type_${i}`).value, entry:prix(`ps_entry_${i}`), sl:prix(`ps_sl_${i}`), tp:prix(`ps_tp_${i}`), statut:$(`ps_statut_${i}`).value });
+const noterPremium = i => { const s = lirePremium(i), a = analyse(s.type, s.entry, s.sl, s.tp); noter($(`ps_note_${i}`), a); return a; };
+function fillPremiumSignalsForm(){
+  const opt = (l, v) => l.map(x => `<option ${x===v?'selected':''}>${x}</option>`).join('');
+  $('premiumSignalsForm').innerHTML = ACTIFS.map((a, i) => {
+    const s = state.premiumSignals[i] || { actif:a, type:'BUY' };
+    return `<div class="actif" data-i="${i}">
+      <label class="champ">Actif<input id="ps_actif_${i}" value="${esc(s.actif)}"></label>
+      <label class="champ">Type<select id="ps_type_${i}">${opt(['BUY','SELL'], s.type)}</select></label>
+      <label class="champ">Statut<select id="ps_statut_${i}">${opt(STATUTS, statut(s.statut))}</select></label>
+      <label class="champ">Entrée<input id="ps_entry_${i}" value="${esc(s.entry)}" inputmode="decimal"></label>
+      <label class="champ">Stop<input id="ps_sl_${i}" value="${esc(s.sl)}" inputmode="decimal"></label>
+      <label class="champ">Objectif<input id="ps_tp_${i}" value="${esc(s.tp)}" inputmode="decimal"></label>
+      <p class="note" id="ps_note_${i}"></p></div>`;
+  }).join('');
+  ACTIFS.forEach((_, i) => noterPremium(i));
+}
+$('premiumSignalsForm').addEventListener('input', e => { const l = e.target.closest('.actif'); if (l) noterPremium(l.dataset.i); });
+
+window.savePremiumSignals = () => {
+  const items = [];
+  for (let i = 0; i < ACTIFS.length; i++) {
+    const s = lirePremium(i), a = noterPremium(i);
+    if (a.erreur) { message(`${s.actif || 'Ligne ' + (i+1)} : corrige les prix avant de publier.`); return; }
+    items.push({ ...s, ...(a.vide ? {statut:'Attente'} : {}) });
+  }
+  return enregistrer(() => setDoc(doc(db,'signals','premium'), { items, date: aujourdhui(), updatedAt: serverTimestamp() }), 'Signaux premium publiés');
+};
+
+// ========= COURS =========
+['free','premium'].forEach(k => {
+  $('bloc'+k).innerHTML = `<h2>${k==='free'?'Cours gratuits':'Cours premium'}</h2><p class="sub" id="etat_${k}"></p>
+    <div class="rangs" id="liste_${k}"></div>
+    <form class="ajoutcours" onsubmit="event.preventDefault();addCourse('${k}')">
+      <label class="champ">Titre<input id="${k}_titre"></label>
+      <label class="champ">Description<input id="${k}_desc"></label>
+      <label class="champ">Fichier PDF<input id="${k}_fichier" placeholder="pdfs/nouveau-cours.pdf" autocapitalize="off"></label>
+      <label class="champ">Durée<input id="${k}_duree" placeholder="45 min"></label>
+      <div><button class="btn or">Ajouter le cours</button></div>
+    </form>`;
+});
+const publierCours = (k, items, ok) => enregistrer(() => setDoc(doc(db,'courses',k), { items, updatedAt: serverTimestamp() }), ok);
+function renderCourses(k){
+  const l = state.courses[k];
+  $('etat_'+k).innerHTML = state.publie[k] ? `${l.length} cours en ligne`
+    : `Liste de départ, pas encore publiée. <button class="lien" onclick="publierListe('${k}')">Publier cette liste</button>`;
+  $('liste_'+k).innerHTML = l.map(c => `<div class="rang"><div><b>${esc(c.titre)}</b><small>${esc(c.fichier)}, ${esc(c.duree)}</small></div>
+    <button class="lien" onclick="delCourse('${k}',${Number(c.id)})">Supprimer</button></div>`).join('') || '<p class="vide">Aucun cours. Ajoute le premier ci-dessous.</p>';
+}
+window.publierListe = k => publierCours(k, state.courses[k], 'Liste publiée');
+window.addCourse = async k => {
+  const v = n => $(`${k}_${n}`).value.trim();
+  const item = { id: Date.now(), titre: v('titre'), desc: v('desc'), fichier: v('fichier'), duree: v('duree') || (k==='free' ? '30 min' : '1h') };
+  if (!item.titre || !item.fichier) { message('Le titre et le fichier sont obligatoires.'); return; }
+  if (await publierCours(k, [...state.courses[k], item], 'Cours ajouté')) ['titre','desc','fichier','duree'].forEach(n => $(`${k}_${n}`).value = '');
+};
+window.delCourse = (k, id) => {
+  const c = state.courses[k].find(x => x.id === id);
+  if (!c || !confirm(`Supprimer le cours « ${c.titre} » ?`)) return;
+  return publierCours(k, state.courses[k].filter(x => x.id !== id), 'Cours supprimé');
+};
+
+// ========= CLIENTS =========
+const JOUR = 86400000;
+const finAcces = u => u.isPaid && u.expireAt?.toMillis ? u.expireAt.toMillis() : 0;
+const estPaye = u => finAcces(u) > Date.now();
+function renderUsers(){
+  // Les paiements à vérifier d'abord
+  const l = [...state.users].sort((a,b) => (!!b.paiementRef - !!a.paiementRef) || (estPaye(b) - estPaye(a)));
+  const attente = l.filter(u => u.paiementRef).length;
+  $('etatClients').textContent = `${l.length} inscrit${l.length>1?'s':''}, ${l.filter(estPaye).length} avec accès, ${attente} paiement${attente>1?'s':''} à vérifier`;
+  $('usersAdmin').innerHTML = l.map(u => {
+    const p = estPaye(u);
+    return `<div class="rang client" data-id="${esc(u.id)}"><div><b>${esc(u.name||'Client')}</b><small>${esc(u.email||u.id)}</small>
+      <small>${p ? `<span class="buy">Accès jusqu'au ${new Date(finAcces(u)).toLocaleDateString('fr-FR')}</span>` : 'Pas d\'accès premium'}</small>
+      ${u.paiementRef ? `<small class="ref">Référence Wave à vérifier : ${esc(u.paiementRef)}</small>` : ''}</div>
+      <div class="actions"><button class="btn ${u.paiementRef?'or':''}" data-act="valider">${p?'Prolonger de 30 jours':'Valider 30 jours'}</button>
+      ${p ? '<button class="lien" data-act="retirer">Retirer</button>' : ''}<button class="lien" data-act="supprimer">Supprimer</button></div></div>`;
+  }).join('') || '<p class="vide">Aucun client inscrit pour le moment.</p>';
+}
+$('usersAdmin').addEventListener('click', e => {
+  const act = e.target.dataset.act; if (!act) return;
+  const u = state.users.find(x => x.id === e.target.closest('.client').dataset.id); if (!u) return;
+  const ref = doc(db, 'users', u.id), nom = u.name || u.email || 'ce client';
+  if (act === 'valider') {
+    const fin = new Date(Math.max(Date.now(), finAcces(u)) + 30*JOUR);
+    e.target.disabled = true;
+    enregistrer(() => updateDoc(ref, { isPaid:true, expireAt:Timestamp.fromDate(fin), dateExpiration:fin.toISOString(), paiementRef:'', dernierPaiement:u.paiementRef||u.dernierPaiement||'' }), `Accès ouvert jusqu'au ${fin.toLocaleDateString('fr-FR')}`)
+      .then(() => { e.target.disabled = false; });
+  }
+  if (act === 'retirer' && confirm(`Retirer l'accès premium de ${nom} ?`))
+    enregistrer(() => updateDoc(ref, { isPaid:false, expireAt:Timestamp.now(), dateExpiration:new Date().toISOString() }), 'Accès retiré');
+  if (act === 'supprimer' && confirm(`Supprimer le profil de ${nom} ? Son accès premium sera perdu.`))
+    enregistrer(() => deleteDoc(ref), 'Profil supprimé');
+});
+
+window.exportData = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `tradup_sauvegarde_${new Date().toISOString().split('T')[0]}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+// ========= NAVIGATION =========
+document.querySelectorAll('.nav-links button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.nav-links button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('active', s.id === b.dataset.page));
+  window.scrollTo(0, 0);
+}));
+</script>
+</body>
+</html>
