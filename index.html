@@ -143,6 +143,14 @@ td small{display:block;font-weight:400;color:var(--gris);font-size:13px;white-sp
 .aide span{max-width:190px;margin-left:-4px;padding-right:20px;overflow:hidden;white-space:nowrap;transition:max-width .25s,padding .25s,margin .25s,opacity .15s}
 .aide.replie span{max-width:0;margin-left:0;padding-right:0;opacity:0}
 
+/* Fenêtre avant la messagerie */
+dialog{width:min(380px,calc(100vw - 40px));padding:28px 24px 24px;border:0;border-radius:16px;background:var(--fond);color:var(--encre);text-align:center;box-shadow:0 16px 48px rgba(20,24,31,.18)}
+dialog::backdrop{background:rgba(20,24,31,.45)}
+.pastille{display:flex;align-items:center;justify-content:center;width:60px;height:60px;margin:0 auto 18px;border-radius:50%;background:var(--or)}
+dialog p{color:var(--gris);margin-top:8px;text-wrap:balance}
+.choix{display:flex;gap:10px;margin-top:24px}
+.choix .btn{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;color:var(--encre);text-decoration:none}
+
 /* Message */
 #msg{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;width:max-content;max-width:calc(100vw - 40px);background:var(--encre);color:#fff;font-size:15px;padding:12px 18px;border-radius:8px;visibility:hidden;opacity:0;transition:opacity .15s}
 #msg.on{visibility:visible;opacity:1}
@@ -212,6 +220,13 @@ td small{display:block;font-weight:400;color:var(--gris);font-size:13px;white-sp
 <a class="aide" id="aide" href="https://www.vdooz.site/?n=2250707133736" target="_blank" rel="noopener" aria-label="Service client TRADUP">
 <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M14 3C7.4 3 2 7.5 2 13.100c0 3.100 1.700 5.900 4.300 7.700L5.500 25.500l5.200-2.700c1.050.25 2.150.4 3.300.4 6.600 0 12-4.500 12-10.100S20.600 3 14 3zM8.700 11.500a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300zm5.300 0a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300zm5.300 0a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300z"/></svg>
 <span>Service client TRADUP</span></a>
+
+<dialog id="dlgAide" aria-labelledby="aideTitre">
+<div class="pastille"><svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M14 3C7.4 3 2 7.5 2 13.100c0 3.100 1.700 5.900 4.300 7.700L5.500 25.500l5.200-2.700c1.050.25 2.150.4 3.300.4 6.600 0 12-4.500 12-10.100S20.600 3 14 3zM8.700 11.500a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300zm5.300 0a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300zm5.300 0a1.650 1.650 0 1 0 0 3.300 1.650 1.650 0 0 0 0-3.300z"/></svg></div>
+<h2 id="aideTitre">Contacter TRADUP</h2>
+<p>Vous allez être renvoyé sur la messagerie Dooz pour entrer en contact avec TRADUP.</p>
+<div class="choix"><button class="btn" id="aideNon">Annuler</button><a class="btn or" id="aideOui" href="https://www.vdooz.site/?n=2250707133736" target="_blank" rel="noopener">Continuer</a></div>
+</dialog>
 
 <div id="msg" role="status"></div>
 
@@ -475,6 +490,10 @@ function horsLigne(){
 const replierAide=()=>$('aide').classList.add('replie');
 window.addEventListener('scroll',replierAide,{once:true,passive:true});
 setTimeout(replierAide,5000);
+$('aide').addEventListener('click',e=>{e.preventDefault();$('dlgAide').showModal();$('aideOui').focus({focusVisible:false})});
+$('aideNon').addEventListener('click',()=>$('dlgAide').close());
+$('aideOui').addEventListener('click',()=>setTimeout(()=>$('dlgAide').close()));
+$('dlgAide').addEventListener('click',e=>{if(e.target===$('dlgAide')){const b=$('dlgAide').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dlgAide').close()}});
 
 // ========= NAVIGATION =========
 function showPage(p){
