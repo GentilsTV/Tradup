@@ -100,6 +100,16 @@ body{-webkit-user-select:text;user-select:text}
 .actions .btn{padding:8px 14px;min-height:40px;font-size:15px}
 .ref{font-weight:600;color:var(--encre)}
 .vide{color:var(--gris);padding:20px 0;margin:0}
+/* Fenêtre de message */
+dialog{width:min(400px,calc(100vw - 40px));padding:24px;border:0;border-radius:16px;background:var(--fond);color:var(--encre);box-shadow:0 16px 48px rgba(20,24,31,.18)}
+dialog::backdrop{background:rgba(20,24,31,.45)}
+dialog h2{overflow-wrap:anywhere}
+dialog p{color:var(--gris);margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+.choix{display:flex;gap:10px;margin-top:24px}
+.choix .btn{flex:1;padding:12px}
+.btn.danger{background:var(--vente);color:#fff}
+.btn.danger:hover{background:#a82b22}
+.code{margin-top:20px;padding:18px 8px;background:var(--voile);border-radius:10px;text-align:center;font-size:24px;font-weight:600;letter-spacing:.02em;white-space:nowrap;-webkit-user-select:all;user-select:all}
 #msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;width:max-content;max-width:calc(100vw - 40px);background:var(--encre);color:#fff;font-size:15px;padding:12px 18px;border-radius:8px;visibility:hidden;opacity:0;transition:opacity .15s}
 #msg.on{visibility:visible;opacity:1}
 @media(max-width:700px){
@@ -108,7 +118,8 @@ body{-webkit-user-select:text;user-select:text}
   .logo small{display:none}
   .wrap{padding-top:16px}
   h1{font-size:28px}
-  .actions .champ{flex:1;width:auto}
+  .actions{flex-wrap:wrap;gap:8px 20px}
+  .actions .champ{flex:1 0 100%;width:auto}
   .deux{gap:20px}
   .actif{grid-template-columns:1fr 1fr 1fr}
   .ajoutcours{grid-template-columns:1fr}
@@ -123,8 +134,8 @@ body{-webkit-user-select:text;user-select:text}
 
 <form id="loginBox" class="acces" onsubmit="event.preventDefault();loginAdmin()">
   <div><h1>Admin TRADUP</h1><p class="sub" id="loginStatus">Chargement…</p></div>
-  <label class="champ">Email<input id="adminEmail" type="email" autocomplete="username"></label>
-  <label class="champ">Mot de passe<input id="adminPass" type="password" autocomplete="current-password"></label>
+  <label class="champ">Gmail<input id="adminEmail" type="email" autocomplete="username"></label>
+  <label class="champ">Code ou mot de passe<input id="adminPass" type="password" autocomplete="current-password"></label>
   <button class="btn or large">Se connecter</button>
 </form>
 
@@ -188,28 +199,39 @@ body{-webkit-user-select:text;user-select:text}
   <h1>Équipe</h1><p class="sub">Chaque membre voit seulement ce que son rôle permet.</p>
   <div id="membres" class="rangs"></div>
   <div class="bloc">
-    <h2>Nommer un membre</h2>
-    <p class="sub">La personne doit d'abord créer son compte sur le site, dans l'onglet Premium.</p>
-    <form class="ajoutcours" onsubmit="event.preventDefault();nommer()">
-      <label class="champ">Email du compte<input id="m_email" type="email" list="m_liste" autocomplete="off" autocapitalize="off"></label>
-      <datalist id="m_liste"></datalist>
+    <h2>Créer un code pour un membre</h2>
+    <p class="sub">Il se connecte ici avec son Gmail et ce code. Il n'a pas besoin de s'inscrire sur le site.</p>
+    <form class="ajoutcours" onsubmit="event.preventDefault();creerMembre()">
+      <label class="champ">Nom<input id="m_nom" maxlength="80" autocomplete="off"></label>
+      <label class="champ">Gmail<input id="m_email" type="email" autocomplete="off" autocapitalize="off" placeholder="prenom@gmail.com"></label>
       <label class="champ">Rôle<select id="m_role"></select></label>
       <p class="roles" id="m_desc" style="margin:0;grid-column:1/-1"></p>
-      <div><button class="btn or valider" style="margin-top:0">Nommer</button></div>
+      <div><button class="btn or valider" id="m_btn" style="margin-top:0">Créer le code</button></div>
     </form>
   </div>
 </div></section>
 </div>
 
+<dialog id="dlg" aria-labelledby="dlgTitre">
+  <h2 id="dlgTitre"></h2><p id="dlgTexte"></p>
+  <div class="choix"><button class="btn" id="dlgNon">Annuler</button><button class="btn" id="dlgOui"></button></div>
+</dialog>
+<dialog id="dlgCode" aria-labelledby="codeTitre">
+  <h2 id="codeTitre"></h2><p id="codeTexte"></p>
+  <div class="code" id="codeValeur"></div>
+  <p>Note-le ou envoie-le maintenant : il ne sera plus affiché.</p>
+  <div class="choix"><button class="btn" onclick="this.closest('dialog').close()">Fermer</button><button class="btn or" id="codeEnvoi"></button></div>
+</dialog>
+
 <div id="msg" role="status"></div>
 
 <script type="module" onerror="document.getElementById('loginStatus').textContent='Connexion au serveur impossible. Vérifie ton internet puis recharge la page.'">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, createUserWithEmailAndPassword, deleteUser, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const app = initializeApp({
+const config = {
   apiKey: "AIzaSyCJQdnuaSSZYWEc5bP5JWKxSBgTmDhrxJY",
   authDomain: "tradup-3f2b3.firebaseapp.com",
   projectId: "tradup-3f2b3",
@@ -217,7 +239,9 @@ const app = initializeApp({
   messagingSenderId: "427263599854",
   appId: "1:427263599854:web:699150f194e087b1ed7fff",
   measurementId: "G-EJDMN5HLH1"
-});
+};
+// Application nommée : la session admin reste séparée du compte client du site
+const app = initializeApp(config, 'admin');
 isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
 const auth = getAuth(app), db = getFirestore(app);
 
@@ -227,6 +251,20 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const aujourdhui = () => new Date().toLocaleDateString('fr-FR');
 let msgTimer;
 function message(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove('on'),3500)}
+// Fenêtre de confirmation : renvoie true si la personne accepte
+function demander({ titre, texte = '', action, danger = false }){
+  const d = $('dlg');
+  $('dlgTitre').textContent = titre; $('dlgTexte').textContent = texte; $('dlgTexte').hidden = !texte;
+  $('dlgOui').textContent = action; $('dlgOui').className = 'btn ' + (danger ? 'danger' : 'or');
+  return new Promise(ok => {
+    d.returnValue = '';
+    d.onclose = () => ok(d.returnValue === 'oui');
+    d.showModal(); $('dlgNon').focus();
+  });
+}
+$('dlgOui').onclick = () => $('dlg').close('oui');
+$('dlgNon').onclick = () => $('dlg').close('');
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) { const b = $('dlg').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('dlg').close(''); } });
 async function enregistrer(fn, ok){
   try { await fn(); message(ok); return true; }
   catch (e) {
@@ -269,6 +307,17 @@ const infoRole = f => f === 'proprietaire' ? PROPRIO : ROLES[f];
 const peutVoir = p => !!infoRole(moi?.fonction)?.pages.includes(p);
 const rolesNommables = () => Object.keys(ROLES).filter(k => k !== 'admin' || moi?.fonction === 'proprietaire');
 
+// ========= CODES =========
+// Chaque code ouvre son propre accès, distinct du compte client. Le code n'est jamais enregistré en clair.
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const nouveauCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(n => ALPHABET[n % 32]).join('');
+const joliCode = c => c.match(/.{4}/g).join('-');
+const lireCode = t => { const c = t.toUpperCase().replace(/[\s-]/g, ''); return /^[A-HJ-NP-Z2-9]{12}$/.test(c) ? c : ''; };
+async function identifiantCode(email, code){
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email.trim().toLowerCase() + '|' + code));
+  return 'm' + [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('') + '@tradup-3f2b3.firebaseapp.com';
+}
+
 // ========= CONNEXION =========
 let unsubs = [], refus = '';
 let stopMoi = () => {};
@@ -277,13 +326,19 @@ function showLoginBox(msg){ clearSubs(); $('adminPanel').hidden = true; $('login
 
 window.loginAdmin = async () => {
   const email = $('adminEmail').value.trim(), pass = $('adminPass').value;
-  if (!email || !pass) { $('loginStatus').textContent = "Remplis l'email et le mot de passe."; return; }
+  if (!email || !pass) { $('loginStatus').textContent = 'Remplis ton Gmail et ton code.'; return; }
   refus = '';
   $('loginStatus').textContent = 'Connexion en cours…';
-  try { await signInWithEmailAndPassword(auth, email, pass); $('adminPass').value = ''; }
-  catch (e) {
+  try {
+    const code = lireCode(pass);
+    let ok = false;
+    if (code) try { await signInWithEmailAndPassword(auth, await identifiantCode(email, code), code); ok = true; }
+      catch (e) { if (['auth/too-many-requests','auth/network-request-failed'].includes(e.code)) throw e; }
+    if (!ok) await signInWithEmailAndPassword(auth, email, pass);
+    $('adminPass').value = '';
+  } catch (e) {
     $('loginStatus').textContent = e.code === 'auth/too-many-requests' ? "Trop d'essais. Réessaie dans quelques minutes."
-      : e.code === 'auth/network-request-failed' ? 'Pas de connexion internet.' : 'Email ou mot de passe incorrect.';
+      : e.code === 'auth/network-request-failed' ? 'Pas de connexion internet.' : 'Gmail ou code incorrect.';
   }
 };
 window.logoutAdmin = () => signOut(auth);
@@ -297,9 +352,9 @@ onAuthStateChanged(auth, user => {
   stopMoi = onSnapshot(doc(db, 'admins', user.uid), s => {
     if (!s.exists() && s.metadata.fromCache) return;
     const fonction = s.exists() && s.data().active === true ? (s.data().fonction ?? 'proprietaire') : null;
-    if (!infoRole(fonction)) { refuser(moi ? "Ton accès à l'admin a été retiré." : `Ce compte n'est pas dans l'équipe. Son identifiant : ${user.uid}`); return; }
+    if (!infoRole(fonction)) { refuser(moi ? "Ton accès à l'admin a été retiré." : /^m[0-9a-f]{32}@/.test(user.email) ? "Ce code n'est plus valable. Demande un nouveau code à l'administrateur." : `Ce compte n'est pas dans l'équipe. Son identifiant : ${user.uid}`); return; }
     if (moi?.fonction === fonction) return;
-    moi = { uid:user.uid, email:user.email, fonction };
+    moi = { uid:user.uid, email:s.data().email || user.email, fonction };
     ouvrirPanneau();
   }, e => { console.error(e); refuser('Impossible de vérifier tes droits. Vérifie ta connexion et les règles Firestore.'); });
 });
@@ -437,9 +492,9 @@ window.addCourse = async k => {
   if (!item.titre || !item.fichier) { message('Le titre et le fichier sont obligatoires.'); return; }
   if (await publierCours(k, [...state.courses[k], item], 'Cours ajouté')) ['titre','desc','fichier','duree'].forEach(n => $(`${k}_${n}`).value = '');
 };
-window.delCourse = (k, id) => {
+window.delCourse = async (k, id) => {
   const c = state.courses[k].find(x => x.id === id);
-  if (!c || !confirm(`Supprimer le cours « ${c.titre} » ?`)) return;
+  if (!c || !await demander({ titre:'Supprimer ce cours ?', texte:`« ${c.titre} » ne sera plus visible sur le site.`, action:'Supprimer', danger:true })) return;
   return publierCours(k, state.courses[k].filter(x => x.id !== id), 'Cours supprimé');
 };
 
@@ -461,7 +516,7 @@ function renderUsers(){
       ${p ? '<button class="lien" data-act="retirer">Retirer</button>' : ''}${peutVoir('equipe') ? '<button class="lien" data-act="supprimer">Supprimer</button>' : ''}</div></div>`;
   }).join('') || '<p class="vide">Aucun client inscrit pour le moment.</p>';
 }
-$('usersAdmin').addEventListener('click', e => {
+$('usersAdmin').addEventListener('click', async e => {
   const act = e.target.dataset.act; if (!act) return;
   const u = state.users.find(x => x.id === e.target.closest('.client').dataset.id); if (!u) return;
   const ref = doc(db, 'users', u.id), nom = u.name || u.email || 'ce client';
@@ -471,16 +526,16 @@ $('usersAdmin').addEventListener('click', e => {
     enregistrer(() => updateDoc(ref, { isPaid:true, expireAt:Timestamp.fromDate(fin), dateExpiration:fin.toISOString(), paiementRef:'', dernierPaiement:u.paiementRef||u.dernierPaiement||'' }), `Accès ouvert jusqu'au ${fin.toLocaleDateString('fr-FR')}`)
       .then(() => { e.target.disabled = false; });
   }
-  if (act === 'retirer' && confirm(`Retirer l'accès premium de ${nom} ?`))
+  if (act === 'retirer' && await demander({ titre:"Retirer l'accès premium ?", texte:`${nom} ne verra plus les signaux et cours premium.`, action:'Retirer', danger:true }))
     enregistrer(() => updateDoc(ref, { isPaid:false, expireAt:Timestamp.now(), dateExpiration:new Date().toISOString() }), 'Accès retiré');
-  if (act === 'supprimer' && confirm(`Supprimer le profil de ${nom} ? Son accès premium sera perdu.`))
+  if (act === 'supprimer' && await demander({ titre:'Supprimer ce client ?', texte:`Le profil de ${nom} sera supprimé et son accès premium perdu.`, action:'Supprimer', danger:true }))
     enregistrer(() => deleteDoc(ref), 'Profil supprimé');
 });
 
 // ========= ÉQUIPE =========
 const fonctionDe = m => m.fonction ?? 'proprietaire';
 const ecrireMembre = (id, name, email, fonction, ok) => enregistrer(() => setDoc(doc(db,'admins',id), { active:true, fonction, name, email, nommePar:moi.email, updatedAt:serverTimestamp() }), ok);
-const ficheMembre = m => { const u = state.users.find(x => x.id === m.id); return { nom: m.name || u?.name || 'Membre', email: m.email || u?.email || (m.id === moi.uid ? moi.email : '') }; };
+const ficheMembre = m => { const u = state.users.find(x => x.id === m.id); return { nom: m.name || (u?.name !== 'Client' && u?.name) || (fonctionDe(m) === 'proprietaire' ? 'Propriétaire' : 'Membre'), email: m.email || u?.email || (m.id === moi.uid ? moi.email : '') }; };
 
 function renderMembres(){
   const ordre = ['proprietaire', ...Object.keys(ROLES)];
@@ -488,34 +543,76 @@ function renderMembres(){
     const f = fonctionDe(m), { nom, email } = ficheMembre(m), roles = rolesNommables();
     const modifiable = m.id !== moi.uid && roles.includes(f);
     return `<div class="rang client" data-id="${esc(m.id)}"><div><b>${esc(nom)}${m.id === moi.uid ? ' (toi)' : ''}</b><small>${esc(email || m.id)}</small></div>
-      ${modifiable ? `<div class="actions"><div class="champ"><select aria-label="Rôle de ${esc(nom)}">${roles.map(k => `<option value="${k}" ${k===f?'selected':''}>${ROLES[k].nom}</option>`).join('')}</select></div><button class="lien" data-act="retirer">Retirer</button></div>`
+      ${modifiable ? `<div class="actions"><div class="champ"><select aria-label="Rôle de ${esc(nom)}">${roles.map(k => `<option value="${k}" ${k===f?'selected':''}>${ROLES[k].nom}</option>`).join('')}</select></div><button class="lien" data-act="code">Nouveau code</button><button class="lien" data-act="retirer">Retirer</button></div>`
         : `<span class="note">${esc(infoRole(f)?.nom || f)}${m.active === true ? '' : ', désactivé'}</span>`}</div>`;
   }).join('');
-  const deja = new Set(state.membres.map(m => m.id));
-  $('m_liste').innerHTML = state.users.filter(u => !deja.has(u.id)).map(u => `<option value="${esc(u.email)}">${esc(u.name)}</option>`).join('');
 }
 function decrireRole(){ $('m_desc').textContent = ROLES[$('m_role').value]?.desc || ''; }
 $('m_role').addEventListener('change', decrireRole);
 
-window.nommer = async () => {
-  const email = $('m_email').value.trim().toLowerCase(), f = $('m_role').value;
-  if (!email) { message("Écris l'email de la personne."); return; }
-  const u = state.users.find(x => (x.email || '').toLowerCase() === email);
-  if (!u) { message("Aucun compte avec cet email. La personne doit d'abord s'inscrire sur le site."); return; }
-  if (state.membres.some(m => m.id === u.id)) { message("Cette personne est déjà dans l'équipe. Change son rôle dans la liste."); return; }
-  if (!confirm(`Nommer ${u.name || email} (${email}) ${ROLES[f].nom} ?\n\n${ROLES[f].desc}`)) return;
-  if (await ecrireMembre(u.id, u.name || '', u.email, f, `${u.name || email} est maintenant ${ROLES[f].nom}`)) $('m_email').value = '';
+// Crée l'accès lié au code, puis la fiche du membre. ancienId : fiche remplacée, son ancien code cesse de marcher.
+async function ouvrirCode(nom, email, f, ancienId){
+  const code = nouveauCode();
+  const app2 = initializeApp(config, 'creation-' + Date.now());
+  let compte = null;
+  try {
+    const auth2 = initializeAuth(app2, { persistence: inMemoryPersistence });
+    compte = (await createUserWithEmailAndPassword(auth2, await identifiantCode(email, code), code)).user;
+    const lot = writeBatch(db);
+    lot.set(doc(db,'admins',compte.uid), { active:true, fonction:f, name:nom, email, nommePar:moi.email, updatedAt:serverTimestamp() });
+    if (ancienId) lot.delete(doc(db,'admins',ancienId));
+    await lot.commit();
+  } catch (e) {
+    console.error(e);
+    if (compte) await deleteUser(compte).catch(() => {});
+    message(e.code === 'permission-denied' ? 'Refusé par les règles Firestore.'
+      : e.code === 'auth/operation-not-allowed' ? 'Active la connexion Email/Password dans Firebase.'
+      : e.code === 'auth/too-many-requests' ? 'Trop de codes créés. Réessaie dans quelques minutes.'
+      : "Le code n'a pas pu être créé. Vérifie ta connexion et réessaie.");
+    return false;
+  } finally { deleteApp(app2).catch(() => {}); }
+  montrerCode(nom, email, f, joliCode(code));
+  return true;
+}
+function montrerCode(nom, email, f, code){
+  const b = $('codeEnvoi'), texte = `Ton accès TRADUP Admin (${ROLES[f].nom})\nLien : ${location.origin + location.pathname}\nGmail : ${email}\nCode : ${code}`;
+  $('codeTitre').textContent = `Code de ${nom}`;
+  $('codeTexte').textContent = `${email}\n${ROLES[f].nom}`;
+  $('codeValeur').textContent = code;
+  b.textContent = navigator.share ? 'Envoyer' : 'Copier';
+  b.onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ text: texte });
+      else { await navigator.clipboard.writeText(texte); b.textContent = 'Copié'; }
+    } catch (e) { if (e.name !== 'AbortError') b.textContent = 'Copie le code à la main'; }
+  };
+  $('dlgCode').showModal();
+}
+window.creerMembre = async () => {
+  const nom = $('m_nom').value.trim(), email = $('m_email').value.trim().toLowerCase(), f = $('m_role').value;
+  if (!nom || !/^\S+@\S+\.\S+$/.test(email)) { message('Remplis le nom et un Gmail valide.'); return; }
+  if (state.membres.some(m => ficheMembre(m).email.toLowerCase() === email)) { message("Cette personne est déjà dans l'équipe. Utilise « Nouveau code » dans la liste."); return; }
+  $('m_btn').disabled = true;
+  if (await ouvrirCode(nom, email, f)) { $('m_nom').value = ''; $('m_email').value = ''; }
+  $('m_btn').disabled = false;
 };
 $('membres').addEventListener('change', async e => {
   const m = state.membres.find(x => x.id === e.target.closest('.client')?.dataset.id); if (!m) return;
   const { nom, email } = ficheMembre(m), f = e.target.value;
-  if (!confirm(`Donner le rôle ${ROLES[f].nom} à ${nom} ?\n\n${ROLES[f].desc}`) || !await ecrireMembre(m.id, nom, email, f, `${nom} est maintenant ${ROLES[f].nom}`)) renderMembres();
+  if (!await demander({ titre:`${nom} devient ${ROLES[f].nom} ?`, texte:ROLES[f].desc, action:'Changer le rôle' })
+    || !await ecrireMembre(m.id, nom, email, f, `${nom} est maintenant ${ROLES[f].nom}`)) renderMembres();
 });
-$('membres').addEventListener('click', e => {
-  if (e.target.dataset.act !== 'retirer') return;
+$('membres').addEventListener('click', async e => {
+  const act = e.target.dataset.act; if (!act) return;
   const m = state.membres.find(x => x.id === e.target.closest('.client').dataset.id); if (!m) return;
-  const { nom } = ficheMembre(m);
-  if (confirm(`Retirer ${nom} de l'équipe ? Son compte client reste actif.`)) enregistrer(() => deleteDoc(doc(db,'admins',m.id)), `${nom} ne fait plus partie de l'équipe`);
+  const { nom, email } = ficheMembre(m);
+  if (act === 'retirer' && await demander({ titre:`Retirer ${nom} de l'équipe ?`, texte:"Son accès à l'admin s'arrête tout de suite.", action:'Retirer', danger:true }))
+    enregistrer(() => deleteDoc(doc(db,'admins',m.id)), `${nom} ne fait plus partie de l'équipe`);
+  if (act === 'code') {
+    if (!email) { message("L'email de ce membre est inconnu. Retire-le puis recrée-le."); return; }
+    if (await demander({ titre:`Nouveau code pour ${nom} ?`, texte:"Son accès actuel s'arrête tout de suite. Il devra se connecter avec le nouveau code.", action:'Créer le code' }))
+      ouvrirCode(nom, email, fonctionDe(m), m.id);
+  }
 });
 
 window.exportData = () => {
