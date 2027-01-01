@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
-<title>TRADUP - Pro</title>
+<title>TRADUP - Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://s3.tradingview.com/tv.js"></script>
 <style>
 /* ===== COULEURS : tout le look se règle ici ===== */
 :root{
@@ -51,11 +51,6 @@ nav{position:sticky;top:0;z-index:99;background:var(--fond);border-bottom:1px so
 .wrap{max-width:960px;margin:auto;padding:32px 20px 80px}
 .bloc{margin-top:56px}
 #tvChart{height:480px}
-.actifs{display:flex;gap:6px;margin:0 -20px 14px;padding:3px 20px;overflow-x:auto;scrollbar-width:none}
-.actifs::-webkit-scrollbar{display:none}
-.actifs button{flex-shrink:0;min-height:42px;padding:0 13px;background:none;border:0;border-radius:8px;color:var(--gris);font-size:15px;white-space:nowrap}
-.actifs button:hover{color:var(--encre)}
-.actifs button[aria-pressed=true]{background:var(--voile);color:var(--encre);font-weight:600}
 
 /* Boutons et champs */
 .btn{border:0;border-radius:8px;padding:12px 18px;min-height:46px;font-weight:600;background:var(--voile)}
@@ -71,417 +66,172 @@ nav{position:sticky;top:0;z-index:99;background:var(--fond);border-bottom:1px so
 .champ input:focus,.champ select:focus{outline:2px solid var(--encre);outline-offset:-1px}
 ::placeholder{color:#8b919b;opacity:1}
 
-/* Signal : échelle de prix stop - entrée - objectif */
-.signaux{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:28px}
-.sig-tete{display:flex;justify-content:space-between;align-items:baseline}
-.sig-tete b{font-size:18px;font-weight:600}
-.sig-tete span{color:var(--gris);font-size:14px}
-.entree{font-size:44px;line-height:1.1;font-weight:600;letter-spacing:-.03em;margin-top:8px}
-.rail{position:relative;display:flex;gap:4px;height:4px;margin:24px 0 10px}
-.rail i{display:block;border-radius:2px}
-.rail .r{background:var(--vente)}.rail .g{background:var(--achat)}
-.bornes{display:flex;justify-content:space-between;font-size:14px;color:var(--gris)}
-.bornes div:last-child{text-align:right}
-.bornes strong{display:block;font-size:17px;font-weight:600}
-.annule .entree{text-decoration:line-through;text-decoration-thickness:2px}
-.annule .entree,.annule .bornes,.annule .rail{opacity:.4}
-.annule .rail i{background:var(--gris)}
-.signal .lien{margin-top:10px}
 
-/* Cours */
-.liste{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--trait)}
-.liste button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:none;border:0;border-bottom:1px solid var(--trait);padding:18px 0}
-.liste button:hover b{text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:3px;text-underline-offset:5px}
-.liste b{display:block;font-size:17px;font-weight:600}
-.liste small{font-size:15px;color:var(--gris)}
-.liste .duree{white-space:nowrap}
-
-/* Lecteur PDF */
-.lecteur{display:none;margin-top:40px;scroll-margin-top:76px}
-.lecteur-tete{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px}
-.lecteur-tete b{font-size:18px;font-weight:600}
-.feuille{position:relative;height:min(700px,78vh);border:1px solid var(--trait);border-radius:8px;overflow:hidden;background:var(--voile)}
-.feuille iframe{width:100%;height:100%;border:0;display:block}
-.feuille::after{content:"TRADUP  TRADUP";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,8vw,70px);font-weight:700;white-space:pre;color:rgba(20,24,31,.06);transform:rotate(-22deg);pointer-events:none}
-.trace{color:var(--gris);font-size:13px;margin-top:8px;overflow-wrap:anywhere}
-
-/* Tableaux */
-.table{overflow-x:auto;margin-top:16px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{font-weight:400;font-size:14px;color:var(--gris);text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--trait)}
-td{padding:14px 12px 14px 0;border-bottom:1px solid var(--trait);white-space:nowrap}
-td small{display:block;font-weight:400;color:var(--gris);font-size:13px;white-space:normal}
-.fort{font-weight:600}
-.attente{color:var(--gris)}
-.suppr{background:none;border:0;color:var(--gris);padding:6px 10px}
-.suppr:hover{color:var(--vente)}
-
-/* Journal */
-.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
-.grille .tout{grid-column:1/-1}
-.ajout{display:flex;gap:8px;align-items:flex-end;margin-top:20px}
-.ajout .champ{flex:1}
-.journal .btn.or{margin-top:16px}
-.vide{color:var(--gris);padding:20px 0}
-
-/* Premium */
-.acces{max-width:360px;margin:32px auto 0;display:grid;gap:14px}
-.acces .lien{justify-self:center}
+/* Admin */
+.session{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:960px;margin:auto;padding:12px 20px 0;font-size:14px;color:var(--gris)}
+.session span{min-width:0;overflow-wrap:anywhere}
+.session .lien{flex-shrink:0}
+.actions .champ{width:190px}
+.actions .champ select{margin-top:0}
+.roles{margin:12px 0 0;font-size:14px;color:var(--gris);min-height:21px}
+body{-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
+.logo small{font-weight:400;font-size:14px;color:var(--gris);margin-left:8px;letter-spacing:0}
+.acces{max-width:360px;margin:64px auto;padding:0 20px;display:grid;gap:14px}
 .tete{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.tete .sub{overflow-wrap:anywhere}
-.paiement{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;align-items:center;margin-top:32px;padding:28px;background:var(--voile);border-radius:12px}
-.prix{font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:10px}
-.paiement form{display:grid;gap:12px}
-.wave{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:8px;background:var(--encre);color:#fff;font-weight:600;text-decoration:none}
-.wave:hover{background:#2b313b}
-.blur{filter:blur(10px);opacity:.45;pointer-events:none;max-height:520px;overflow:hidden}
-
-/* Message */
+.note{color:var(--gris);font-size:14px;margin-top:4px}
+.note.alerte{color:var(--vente)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:20px 64px;margin-top:20px}
+.cote h3{margin:0;font-size:17px;font-weight:600}
+.cote .champ{margin-top:12px}
+.court{max-width:220px;margin-top:20px}
+.coche{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}
+.coche input{width:20px;height:20px;margin:0;accent-color:var(--encre)}
+.valider{margin-top:20px}
+.actif{display:grid;grid-template-columns:1.2fr .9fr 1fr 1fr 1fr 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--trait)}
+.actif .note{grid-column:1/-1;margin:0}
+.ajoutcours{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.rang{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--trait)}
+.rang>div:first-child{min-width:0;overflow-wrap:anywhere}
+.rang b{font-weight:600}
+.rang small{display:block;color:var(--gris);font-size:14px}
+.rangs{margin-top:20px;border-top:1px solid var(--trait)}
+.actions{display:flex;gap:16px;align-items:center;flex-shrink:0}
+.actions .btn{padding:8px 14px;min-height:40px;font-size:15px}
+.ref{font-weight:600;color:var(--encre)}
+.vide{color:var(--gris);padding:20px 0;margin:0}
+/* Fenêtre de message */
+dialog{width:min(400px,calc(100vw - 40px));padding:24px;border:0;border-radius:16px;background:var(--fond);color:var(--encre);box-shadow:0 16px 48px rgba(20,24,31,.18)}
+dialog::backdrop{background:rgba(20,24,31,.45)}
+dialog h2{overflow-wrap:anywhere}
+dialog p{color:var(--gris);margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+.choix{display:flex;gap:10px;margin-top:24px}
+.choix .btn{flex:1;padding:12px}
+.btn.danger{background:var(--vente);color:#fff}
+.btn.danger:hover{background:#a82b22}
+.code{margin-top:20px;padding:18px 8px;background:var(--voile);border-radius:10px;text-align:center;font-size:24px;font-weight:600;letter-spacing:.02em;white-space:nowrap;-webkit-user-select:all;user-select:all}
 #msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;width:max-content;max-width:calc(100vw - 40px);background:var(--encre);color:#fff;font-size:15px;padding:12px 18px;border-radius:8px;visibility:hidden;opacity:0;transition:opacity .15s}
 #msg.on{visibility:visible;opacity:1}
-
 @media(max-width:700px){
   .nav-in{height:56px}
-  .nav-links{gap:16px}
-  .nav-links button{font-size:14px}
-  .wrap{padding-top:24px}
+  .nav-links{gap:15px}
+  .logo small{display:none}
+  .wrap{padding-top:16px}
   h1{font-size:28px}
-  .bloc{margin-top:48px}
-  #tvChart{height:400px}
-  .signaux{grid-template-columns:1fr;gap:0}
-  .signal+.signal{border-top:1px solid var(--trait);margin-top:20px;padding-top:28px}
-  .grille{grid-template-columns:1fr 1fr}
-  .journal .btn.or{width:100%}
-  .paiement{grid-template-columns:1fr;padding:22px}
-  table,th{font-size:13px}
-  td,th{padding-right:7px}
-  .suppr{padding:6px 4px}
+  .actions{flex-wrap:wrap;gap:8px 20px}
+  .actions .champ{flex:1 0 100%;width:auto}
+  .deux{gap:20px}
+  .actif{grid-template-columns:1fr 1fr 1fr}
+  .ajoutcours{grid-template-columns:1fr}
+  .valider{width:100%}
+  .client{flex-direction:column;align-items:stretch;gap:10px}
 }
-@media(max-width:600px){.actifs{gap:2px}.actifs button{padding:0 8px;font-size:14px}}
-@media(max-width:370px){.nav-in{gap:10px}.nav-links{gap:12px}}
-@media(max-width:350px){.nav-links{gap:11px}.nav-links button{font-size:13px}}
+@media(max-width:400px){.nav-in{gap:10px}.nav-links{gap:12px}.nav-links button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body oncontextmenu="return false">
+<body>
 
-<nav>
-<div class="nav-in">
-<div class="logo">TRAD<span>UP</span></div>
-<div class="nav-links">
-<button data-page="accueil" class="active">Accueil</button>
-<button data-page="cours-gratuits">Cours gratuits</button>
-<button data-page="premium">Premium</button>
-</div>
-</div>
-</nav>
+<form id="loginBox" class="acces" onsubmit="event.preventDefault();loginAdmin()">
+  <div><h1>Admin TRADUP</h1><p class="sub" id="loginStatus">Chargement…</p></div>
+  <label class="champ">Gmail<input id="adminEmail" type="email" autocomplete="username"></label>
+  <label class="champ">Code ou mot de passe<input id="adminPass" type="password" autocomplete="current-password"></label>
+  <button class="btn or large">Se connecter</button>
+</form>
 
-<!-- ACCUEIL -->
-<section id="accueil" class="page active">
-<div class="wrap">
-<div id="choixActif" class="actifs" role="group" aria-label="Actif affiché sur le graphique"></div>
-<div id="tvChart"></div>
-<div id="freeSignalBox" class="bloc"></div>
-<div id="journalPublic" class="bloc journal"></div>
-</div>
-</section>
+<div id="adminPanel" hidden>
+<nav><div class="nav-in">
+  <div class="logo">TRAD<span>UP</span><small>Admin</small></div>
+  <div class="nav-links">
+    <button data-page="signaux" class="active">Signaux</button>
+    <button data-page="cours">Cours</button>
+    <button data-page="clients">Clients</button>
+    <button data-page="equipe">Équipe</button>
+  </div>
+</div></nav>
+<div class="session"><span id="session"></span><button class="lien" onclick="logoutAdmin()">Déconnexion</button></div>
 
-<!-- COURS GRATUITS -->
-<section id="cours-gratuits" class="page">
-<div class="wrap">
-<h1>Cours gratuits</h1>
-<p class="sub">À lire ici, en lecture seule.</p>
-<ul id="freeCoursesGrid" class="liste"></ul>
-<div id="freeCourseReader" class="lecteur">
-<div class="lecteur-tete"><b id="readerTitle">Cours</b><button class="btn" onclick="closeReader()">Fermer</button></div>
-<div class="feuille"><iframe id="freeFrame" title="Lecteur de cours" sandbox="allow-scripts allow-same-origin"></iframe></div>
-</div>
-</div>
-</section>
+<!-- SIGNAUX -->
+<section id="signaux" class="page active"><div class="wrap">
+  <div class="tete"><div><h1>Signal gratuit</h1><p class="sub" id="etatGratuit"></p></div></div>
+  <label class="champ court">Actif<input id="f_actif"></label>
+  <div class="deux">
+    <div class="cote"><h3 class="buy">BUY</h3>
+      <label class="champ">Entrée<input id="f_buy_entry" inputmode="decimal"></label>
+      <label class="champ">Stop loss<input id="f_buy_sl" inputmode="decimal"></label>
+      <label class="champ">Take profit<input id="f_buy_tp" inputmode="decimal"></label>
+      <p class="note" id="f_buy_note"></p>
+      <label class="coche"><input type="checkbox" id="f_buy_active">Signal actif</label>
+    </div>
+    <div class="cote"><h3 class="sell">SELL</h3>
+      <label class="champ">Entrée<input id="f_sell_entry" inputmode="decimal"></label>
+      <label class="champ">Stop loss<input id="f_sell_sl" inputmode="decimal"></label>
+      <label class="champ">Take profit<input id="f_sell_tp" inputmode="decimal"></label>
+      <p class="note" id="f_sell_note"></p>
+      <label class="coche"><input type="checkbox" id="f_sell_active">Signal actif</label>
+    </div>
+  </div>
+  <p class="note">Un signal décoché reste visible sur le site, barré et marqué « annulé ».</p>
+  <button class="btn or valider" onclick="saveFreeSignal()">Publier le signal gratuit</button>
 
-<!-- PREMIUM -->
-<section id="premium" class="page"><div class="wrap" id="premiumRoot"></div></section>
+  <div class="bloc">
+    <h2>Signaux premium</h2><p class="sub" id="etatPremium"></p>
+    <div id="premiumSignalsForm" class="rangs"></div>
+    <button class="btn or valider" onclick="savePremiumSignals()">Publier les signaux premium</button>
+  </div>
+</div></section>
+
+<!-- COURS -->
+<section id="cours" class="page"><div class="wrap">
+  <h1>Cours</h1>
+  <div id="blocfree" style="margin-top:28px"></div>
+  <div id="blocpremium" class="bloc"></div>
+</div></section>
+
+<!-- CLIENTS -->
+<section id="clients" class="page"><div class="wrap">
+  <div class="tete"><div><h1>Clients</h1><p class="sub" id="etatClients"></p></div><button class="lien" id="btnExport" onclick="exportData()">Exporter en JSON</button></div>
+  <div id="usersAdmin" class="rangs"></div>
+</div></section>
+
+<!-- ÉQUIPE -->
+<section id="equipe" class="page"><div class="wrap">
+  <h1>Équipe</h1><p class="sub">Chaque membre voit seulement ce que son rôle permet.</p>
+  <div id="membres" class="rangs"></div>
+  <div class="bloc">
+    <h2>Créer un code pour un membre</h2>
+    <p class="sub">Il se connecte ici avec son Gmail et ce code. Il n'a pas besoin de s'inscrire sur le site.</p>
+    <form class="ajoutcours" onsubmit="event.preventDefault();creerMembre()">
+      <label class="champ">Nom<input id="m_nom" maxlength="80" autocomplete="off"></label>
+      <label class="champ">Gmail<input id="m_email" type="email" autocomplete="off" autocapitalize="off" placeholder="prenom@gmail.com"></label>
+      <label class="champ">Rôle<select id="m_role"></select></label>
+      <p class="roles" id="m_desc" style="margin:0;grid-column:1/-1"></p>
+      <div><button class="btn or valider" id="m_btn" style="margin-top:0">Créer le code</button></div>
+    </form>
+  </div>
+</div></section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitre">
+  <h2 id="dlgTitre"></h2><p id="dlgTexte"></p>
+  <div class="choix"><button class="btn" id="dlgNon">Annuler</button><button class="btn" id="dlgOui"></button></div>
+</dialog>
+<dialog id="dlgCode" aria-labelledby="codeTitre">
+  <h2 id="codeTitre"></h2><p id="codeTexte"></p>
+  <div class="code" id="codeValeur"></div>
+  <p>Note-le ou envoie-le maintenant : il ne sera plus affiché.</p>
+  <div class="choix"><button class="btn" onclick="this.closest('dialog').close()">Fermer</button><button class="btn or" id="codeEnvoi"></button></div>
+</dialog>
 
 <div id="msg" role="status"></div>
 
-<script>
-// ========= DONNEES (publiées depuis admin.html via Firebase) =========
-let freeSignal;            // undefined = chargement, null = rien de publié
-let signauxPremium;        // lus seulement si l'accès est payé
-let coursPremium;
-let compte;                // undefined = chargement, null = déconnecté, sinon {email, profil}
+<script type="module" onerror="document.getElementById('loginStatus').textContent='Connexion au serveur impossible. Vérifie ton internet puis recharge la page.'">
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, createUserWithEmailAndPassword, deleteUser, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// Affichés tant qu'aucune liste n'a été publiée depuis l'admin
-let freeCoursesList = [
-  {id:1,titre:"Bases du Trading",desc:"Intro débutant",fichier:"pdfs/gratuit1.pdf",duree:"45 min"},
-  {id:2,titre:"Risk Management",desc:"Gestion risque",fichier:"pdfs/gratuit2.pdf",duree:"30 min"},
-  {id:3,titre:"Support & Résistance",desc:"Niveaux clés",fichier:"pdfs/gratuit3.pdf",duree:"50 min"},
-  {id:4,titre:"Psychologie",desc:"Mindset gagnant",fichier:"pdfs/gratuit4.pdf",duree:"35 min"}
-];
-// Aperçu flouté montré aux non-payants : aucun vrai prix, aucun lien
-const apercuSignaux = ["XAUUSD","EURUSD","GBPUSD","BTCUSD","NASDAQ"].map(a=>({actif:a,type:"BUY",entry:"00000",sl:"00000",tp:"00000",statut:"Live"}));
-const apercuCours = ["SMC Avancé Complet","OR & Killzone PRO","Risk Management Elite","Psychologie Elite"].map((t,i)=>({id:i,titre:t,desc:"Cours premium",duree:"1h"}));
-
-// ========= OUTILS =========
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let msgTimer;
-function message(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove('on'),3500)}
-
-// ========= GRAPHIQUE =========
-// Pour ajouter un actif : une ligne avec son nom et son symbole TradingView
-const graphiques=[
-  {nom:"Or",symbole:"OANDA:XAUUSD"},
-  {nom:"EUR/USD",symbole:"OANDA:EURUSD"},
-  {nom:"GBP/USD",symbole:"OANDA:GBPUSD"},
-  {nom:"Bitcoin",symbole:"BITSTAMP:BTCUSD"},
-  {nom:"Nasdaq",symbole:"OANDA:NAS100USD"}
-];
-function afficherGraphique(symbole){
-  $('choixActif').innerHTML=graphiques.map(g=>`<button aria-pressed="${g.symbole===symbole}" data-symbole="${g.symbole}">${g.nom}</button>`).join('');
-  $('tvChart').innerHTML='';
-  if(window.TradingView) new TradingView.widget({"autosize":true,"symbol":symbole,"interval":"15","timezone":"Africa/Abidjan","theme":"light","locale":"fr","allow_symbol_change":true,"container_id":"tvChart"});
-  else $('tvChart').innerHTML='<p class="vide">Le graphique n\'a pas pu se charger. Recharge la page.</p>';
-}
-$('choixActif').addEventListener('click',e=>{
-  const sy=e.target.dataset.symbole;if(!sy)return;
-  const x=$('choixActif').scrollLeft;
-  afficherGraphique(sy);$('choixActif').scrollLeft=x;
-  try{localStorage.setItem('tradup_graphique',sy)}catch(_){}
-});
-let dernierActif=null;try{dernierActif=localStorage.getItem('tradup_graphique')}catch(_){}
-afficherGraphique(graphiques.some(g=>g.symbole===dernierActif)?dernierActif:graphiques[0].symbole);
-
-document.addEventListener('keydown',e=>{if((e.ctrlKey&&['s','p','u','c'].includes(e.key.toLowerCase()))||e.key==='PrintScreen'){e.preventDefault();message('Contenu protégé TRADUP')}});
-
-// ========= AFFICHAGE SIGNAL =========
-function renderFreeSignal(){
-  const tete=s=>`<h1>Signal gratuit</h1><p class="sub">${s}</p>`;
-  if(freeSignal===undefined) return tete('Chargement…');
-  const render=(d,t)=>{
-    if(!d||!d.entry) return '';
-    const c=t==='BUY'?'buy':'sell';
-    const risque=Math.abs(d.entry-d.sl)||1, gain=Math.abs(d.tp-d.entry)||1;
-    return `<div class="signal ${d.active?'':'annule'}">
-      <div class="sig-tete"><b class="${d.active?c:''}">${t}${d.active?'':' ✕ annulé'}</b><span>RR ${esc(d.rr||'-')}</span></div>
-      <div class="entree">${esc(d.entry)}</div>
-      <div class="rail" aria-hidden="true"><i class="r" style="flex:${risque}"></i><i class="g" style="flex:${gain}"></i></div>
-      <div class="bornes"><div>Stop loss<strong class="${d.active?'sell':''}">${esc(d.sl)}</strong></div><div>Take profit<strong class="${d.active?'buy':''}">${esc(d.tp)}</strong></div></div>
-    </div>`};
-  const corps=freeSignal?render(freeSignal.buy,'BUY')+render(freeSignal.sell,'SELL'):'';
-  if(!corps) return tete('Aucun signal publié pour le moment.');
-  return tete(`${esc(freeSignal.actif)}, publié le ${esc(freeSignal.date)}`)+`<div class="signaux">${corps}</div>`;
-}
-
-// ========= COURS ET LECTEURS =========
-const ligneCours=(c,fn)=>`<li><button onclick="${fn}(${Number(c.id)})"><span><b>${esc(c.titre)}</b><small>${esc(c.desc||'')}</small></span><small class="duree">${esc(c.duree||'')}</small></button></li>`;
-function renderFreeCourses(){$('freeCoursesGrid').innerHTML=freeCoursesList.map(c=>ligneCours(c,'openFreeCourse')).join('')||'<li class="vide">Aucun cours publié pour le moment.</li>'}
-function openFreeCourse(id){
-  const c=freeCoursesList.find(x=>x.id===id);
-  $('freeCourseReader').style.display='block';
-  $('readerTitle').innerText=c.titre;
-  $('freeFrame').src=c.fichier+'#toolbar=0';
-  $('freeCourseReader').scrollIntoView();
-}
-function closeReader(){$('freeCourseReader').style.display='none';$('freeFrame').removeAttribute('src')}
-function openPremiumCourse(id){
-  const c=(coursPremium||[]).find(x=>x.id===id);if(!c)return;
-  $('premiumCourseReader').style.display='block';
-  $('premiumReaderTitle').innerText=c.titre;
-  $('premiumFrame').src=c.fichier+'#toolbar=0&navpanes=0&scrollbar=0';
-  $('premiumCourseReader').scrollIntoView();
-}
-function closePremiumReader(){$('premiumCourseReader').style.display='none';$('premiumFrame').removeAttribute('src')}
-
-// ========= JOURNAL =========
-let customActifs=JSON.parse(localStorage.getItem('tradup_custom_actifs')||'["XAUUSD","EURUSD","GBPUSD","BTCUSD","NASDAQ"]');
-let trades=JSON.parse(localStorage.getItem('tradup_journal')||'[]');
-const optionsActifs=()=>customActifs.map(a=>`<option value="${esc(a)}">`).join('');
-function journalHTML(p){
-  return `<h2>Journal personnel</h2>
-  <div class="grille">
-    <label class="champ">Date<input type="date" id="${p}t_date"></label>
-    <label class="champ">Actif<input list="${p}actifsList" id="${p}t_actif" placeholder="XAUUSD" autocomplete="off"></label>
-    <datalist id="${p}actifsList">${optionsActifs()}</datalist>
-    <label class="champ">Type<select id="${p}t_type"><option>BUY</option><option>SELL</option></select></label>
-    <label class="champ">Entrée<input id="${p}t_entree" type="number" inputmode="decimal" step="any"></label>
-    <label class="champ">Sortie<input id="${p}t_sortie" type="number" inputmode="decimal" step="any"></label>
-    <label class="champ">Résultat ($)<input id="${p}t_result" type="number" step="any"></label>
-    <label class="champ tout">Notes<input id="${p}t_notes"></label>
-  </div>
-  <button class="btn or" onclick="addTrade('${p}')">Enregistrer le trade</button>
-  <div class="table" id="${p}tableWrap"><table><thead><tr><th>Date</th><th>Actif</th><th>Type</th><th>Prix</th><th>Résultat</th><th></th></tr></thead><tbody id="${p}journalBody"></tbody></table></div>
-  <p id="${p}emptyMsg" class="vide">Aucun trade pour l'instant. Enregistre ton premier ci-dessus.</p>
-  <div class="ajout"><label class="champ">Ajouter un actif à la liste<input id="${p}newActif" placeholder="SOLUSD"></label><button class="btn" onclick="addCustomActif('${p}')">Ajouter</button></div>`;
-}
-function saveActif(a){if(!customActifs.includes(a)){customActifs.push(a);localStorage.setItem('tradup_custom_actifs',JSON.stringify(customActifs))}}
-function addCustomActif(p){const v=$(p+'newActif').value.trim().toUpperCase();if(!v)return;saveActif(v);$(p+'newActif').value='';['pub','pre'].forEach(q=>{const l=$(q+'actifsList');if(l)l.innerHTML=optionsActifs()});message(v+' ajouté à la liste')}
-function addTrade(p){
-  const d=$(p+'t_date').value||new Date().toISOString().split('T')[0];
-  const a=$(p+'t_actif').value.trim().toUpperCase(),ty=$(p+'t_type').value,en=$(p+'t_entree').value,so=$(p+'t_sortie').value,re=parseFloat($(p+'t_result').value),no=$(p+'t_notes').value.trim();
-  if(!a||!en||isNaN(re)){message("Remplis l'actif, l'entrée et le résultat.");return}
-  saveActif(a);
-  trades.unshift({date:d,actif:a,type:ty,entree:en,sortie:so,result:re,notes:no});
-  localStorage.setItem('tradup_journal',JSON.stringify(trades));
-  ['t_entree','t_sortie','t_result','t_notes'].forEach(k=>$(p+k).value='');
-  renderAll();message('Trade enregistré');
-}
-function renderJournal(p){
-  const tb=$(p+'journalBody');if(!tb)return;
-  $(p+'emptyMsg').style.display=trades.length?'none':'block';
-  $(p+'tableWrap').style.display=trades.length?'block':'none';
-  tb.innerHTML=trades.map((t,i)=>`<tr><td>${esc(t.date.split('-').reverse().join('/').replace(/\/20(\d\d)$/,'/$1'))}</td><td class="fort">${esc(t.actif)}${t.notes?`<small>${esc(t.notes)}</small>`:''}</td><td class="${t.type==='BUY'?'buy':'sell'}">${esc(t.type)}</td><td>${esc(t.entree)}, ${esc(t.sortie||'-')}</td><td class="fort ${t.result>=0?'buy':'sell'}">${esc(t.result)} $</td><td><button class="suppr" aria-label="Supprimer ce trade" onclick="delTrade(${i})">✕</button></td></tr>`).join('');
-}
-function delTrade(i){trades.splice(i,1);localStorage.setItem('tradup_journal',JSON.stringify(trades));renderAll()}
-function renderAll(){$('freeSignalBox').innerHTML=renderFreeSignal();renderFreeCourses();renderJournal('pub');renderJournal('pre')}
-
-// ========= PREMIUM =========
-const estPaye=()=>{const p=compte&&compte.profil;return !!(p&&p.isPaid&&p.expireAt&&p.expireAt.toMillis()>Date.now())};
-
-function lignesSignaux(l){
-  return l.map(s=>{const live=/live/i.test(s.statut||'');return `<tr><td class="fort">${esc(s.actif)}</td><td class="${s.type==='BUY'?'buy':'sell'}">${esc(s.type)}</td><td class="fort">${esc(s.entry||'-')}</td><td>${esc(s.sl||'-')}</td><td>${esc(s.tp||'-')}</td><td class="${live?'':'attente'}">${live?'Live':esc(s.statut||'-')}</td></tr>`}).join('');
-}
-// Met à jour signaux et cours sans toucher au journal ni au lecteur ouvert
-function majPremium(){
-  const tb=$('premiumSignals');if(!tb)return;
-  const paye=estPaye(), sig=paye?signauxPremium:apercuSignaux, crs=paye?coursPremium:apercuCours;
-  const attente=(v,vide)=>v===undefined?'Chargement…':vide;
-  tb.innerHTML=sig&&sig.length?lignesSignaux(sig):`<tr><td colspan="6" class="attente">${attente(sig,'Aucun signal publié pour le moment.')}</td></tr>`;
-  $('premiumDate').textContent=paye&&signauxPremium&&signauxPremium.date?'Publiés le '+signauxPremium.date:'';
-  $('premiumCoursesGrid').innerHTML=crs&&crs.length?crs.map(c=>ligneCours(c,'openPremiumCourse')).join(''):`<li class="vide">${attente(crs,'Aucun cours publié pour le moment.')}</li>`;
-}
-
-function buildPremiumRoot(){
-  const r=$('premiumRoot');
-  if(compte===undefined||(compte&&!compte.profil)){r.innerHTML='<h1>Premium</h1><p class="sub">Chargement…</p>';return}
-  if(!compte){
-    r.innerHTML=`<form class="acces" onsubmit="event.preventDefault();register()">
-      <div><h1>Premium</h1><p class="sub">Crée ton compte pour accéder aux 5 actifs, aux cours et au journal pro.</p></div>
-      <label class="champ">Nom<input id="rName" autocomplete="name" maxlength="80"></label>
-      <label class="champ">Email<input id="rEmail" type="email" autocomplete="email"></label>
-      <label class="champ">Mot de passe (6 caractères minimum)<input id="rPass" type="password" autocomplete="new-password"></label>
-      <button class="btn or large">S'inscrire</button>
-      <button type="button" class="lien" onclick="showLogin()">Déjà inscrit ? Se connecter</button>
-    </form>`;return
-  }
-  const paid=estPaye(), mail=esc(compte.email), ref=compte.profil.paiementRef||'';
-  const fin=paid?`, accès jusqu'au ${compte.profil.expireAt.toDate().toLocaleDateString('fr-FR')}`:'';
-
-  r.innerHTML=`
-  <div class="tete"><div><h1>Premium</h1><p class="sub">${mail}${fin}</p></div><button class="lien" onclick="logout()">Déconnexion</button></div>
-
-  ${!paid?`<div class="paiement">
-    <div><h2>Débloque les 5 actifs, les cours et le journal pro</h2><div class="prix">10.000 FCFA</div><p class="sub">${ref?'Paiement signalé. Ton accès s\'ouvrira sur cette page dès sa validation.':'Paie avec Wave, puis envoie la référence de la transaction. Ton accès s\'ouvre après validation.'}</p></div>
-    <form onsubmit="event.preventDefault();envoyerRef()">
-      <a class="wave" href="https://pay.wave.com/m/M_cN4J1z8kXhL2q" target="_blank" rel="noopener">Payer avec Wave</a>
-      <label class="champ">Référence de la transaction Wave<input id="refWave" value="${esc(ref)}" maxlength="60" autocomplete="off"></label>
-      <button class="btn or">${ref?'Modifier la référence':'Envoyer la référence'}</button>
-    </form></div>`:''}
-
-  <div id="dashContent" ${paid?'':'class="blur" inert'}>
-    <div class="bloc">
-      <h2>Signaux premium</h2>
-      <p class="sub" id="premiumDate"></p>
-      <div class="table"><table>
-        <thead><tr><th>Actif</th><th>Type</th><th>Entrée</th><th>SL</th><th>TP</th><th>Statut</th></tr></thead>
-        <tbody id="premiumSignals"></tbody>
-      </table></div>
-    </div>
-
-    <div class="bloc">
-      <h2>Cours premium</h2>
-      <p class="sub">Lecture seule, filigrane à ton nom.</p>
-      <ul class="liste" id="premiumCoursesGrid"></ul>
-      <div id="premiumCourseReader" class="lecteur">
-        <div class="lecteur-tete"><b id="premiumReaderTitle">Cours premium</b><button class="btn" onclick="closePremiumReader()">Fermer</button></div>
-        <div class="feuille"><iframe id="premiumFrame" title="Lecteur de cours premium" sandbox="allow-scripts allow-same-origin"></iframe></div>
-        <p class="trace">© TRADUP Premium. Document protégé, capture tracée : ${mail}, ${new Date().toLocaleString('fr-FR')}</p>
-      </div>
-    </div>
-
-    <div id="journalPremium" class="bloc journal"></div>
-  </div>`;
-
-  $('journalPremium').innerHTML=journalHTML('pre')+`<p class="sub">Journal pro : stats avancées, export et notes.</p>`;
-  $('pret_date').valueAsDate=new Date();
-  renderJournal('pre');majPremium();
-}
-function showLogin(){
-  $('premiumRoot').innerHTML=`<form class="acces" onsubmit="event.preventDefault();login()">
-    <h1>Connexion</h1>
-    <label class="champ">Email<input id="lEmail" type="email" autocomplete="email"></label>
-    <label class="champ">Mot de passe<input id="lPass" type="password" autocomplete="current-password"></label>
-    <button class="btn or large">Se connecter</button>
-    <button type="button" class="lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
-    <button type="button" class="lien" onclick="buildPremiumRoot()">Créer un compte</button>
-  </form>`;
-}
-
-const ERREURS={
-  'auth/email-already-in-use':'Cet email a déjà un compte. Connecte-toi.',
-  'auth/invalid-email':'Cet email n\'est pas valide.',
-  'auth/weak-password':'Le mot de passe doit avoir au moins 6 caractères.',
-  'auth/invalid-credential':'Email ou mot de passe incorrect.',
-  'auth/user-not-found':'Email ou mot de passe incorrect.',
-  'auth/wrong-password':'Email ou mot de passe incorrect.',
-  'auth/too-many-requests':'Trop d\'essais. Réessaie dans quelques minutes.',
-  'auth/network-request-failed':'Pas de connexion internet.',
-  'auth/operation-not-allowed':'Les inscriptions par email ne sont pas activées dans Firebase.'
-};
-async function essayer(fn){
-  if(!window.FB){message('Connexion au serveur impossible. Recharge la page.');return false}
-  try{await fn(window.FB);return true}catch(e){console.error(e);message(ERREURS[e.code]||'L\'action a échoué. Réessaie.');return false}
-}
-function register(){
-  const n=$('rName').value.trim(),e=$('rEmail').value.trim().toLowerCase(),p=$('rPass').value;
-  if(!n||!e||!p){message('Remplis le nom, l\'email et le mot de passe.');return}
-  return essayer(f=>f.register(n,e,p));
-}
-function login(){
-  const e=$('lEmail').value.trim().toLowerCase(),p=$('lPass').value;
-  if(!e||!p){message('Remplis l\'email et le mot de passe.');return}
-  return essayer(f=>f.login(e,p));
-}
-async function motDePasseOublie(){
-  const e=$('lEmail').value.trim();
-  if(!e){message('Écris d\'abord ton email.');return}
-  if(await essayer(f=>f.reset(e)))message('Si ce compte existe, un email vient d\'être envoyé.');
-}
-async function envoyerRef(){
-  const v=$('refWave').value.trim();
-  if(!v){message('Écris la référence reçue de Wave.');return}
-  if(await essayer(f=>f.payer(v)))message('Référence envoyée');
-}
-function logout(){return essayer(f=>f.logout())}
-function horsLigne(){
-  if(freeSignal===undefined)freeSignal=null;
-  compte=null;renderAll();
-  const t=document.querySelector('#freeSignalBox .sub');if(t)t.textContent='Connexion au serveur impossible. Recharge la page.';
-  $('premiumRoot').innerHTML='<h1>Premium</h1><p class="sub">Connexion au serveur impossible. Vérifie ton internet puis recharge la page.</p>';
-}
-
-// ========= NAVIGATION =========
-function showPage(p){
-  document.querySelectorAll('.nav-links button').forEach(a=>a.classList.toggle('active',a.dataset.page===p));
-  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id===p));
-  window.scrollTo(0,0);
-}
-document.querySelectorAll('.nav-links button').forEach(a=>a.addEventListener('click',()=>showPage(a.dataset.page)));
-function init(){
-  $('journalPublic').innerHTML=journalHTML('pub');
-  buildPremiumRoot();renderAll();
-  $('pubt_date').valueAsDate=new Date();
-}
-init();
-</script>
-
-<!-- ========= FIREBASE ========= -->
-<script type="module" onerror="horsLigne()">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-const app = initializeApp({
+const config = {
   apiKey: "AIzaSyCJQdnuaSSZYWEc5bP5JWKxSBgTmDhrxJY",
   authDomain: "tradup-3f2b3.firebaseapp.com",
   projectId: "tradup-3f2b3",
@@ -489,53 +239,396 @@ const app = initializeApp({
   messagingSenderId: "427263599854",
   appId: "1:427263599854:web:699150f194e087b1ed7fff",
   measurementId: "G-EJDMN5HLH1"
-});
-const auth = getAuth(app), db = getFirestore(app);
-const liste = s => s.exists() && Array.isArray(s.data().items) ? s.data().items : [];
-
-// Public
-onSnapshot(doc(db,'signals','free'), s=>{freeSignal=s.exists()?s.data():null;renderAll()}, e=>{console.error(e);freeSignal=null;renderAll()});
-onSnapshot(doc(db,'courses','free'), s=>{if(s.exists()){freeCoursesList=liste(s);renderFreeCourses()}}, console.error);
-
-// Compte
-let nomInscription='', stopProfil=()=>{}, stopPremium=[], vue='';
-function couperPremium(){stopPremium.forEach(f=>f());stopPremium=[];signauxPremium=undefined;coursPremium=undefined}
-function afficher(){
-  // On ne reconstruit la page que si l'état du compte change
-  const p=compte&&compte.profil, v=JSON.stringify([compte&&compte.email,!!p,estPaye(),p&&p.paiementRef,p&&p.expireAt&&p.expireAt.toMillis()]);
-  if(v===vue)return; vue=v;
-  couperPremium();
-  if(estPaye()){
-    stopPremium=[
-      onSnapshot(doc(db,'signals','premium'), s=>{signauxPremium=liste(s).slice(0,5);signauxPremium.date=s.exists()?s.data().date:'';majPremium()}, e=>{console.error(e);signauxPremium=[];majPremium()}),
-      onSnapshot(doc(db,'courses','premium'), s=>{coursPremium=liste(s);majPremium()}, e=>{console.error(e);coursPremium=[];majPremium()})
-    ];
-  }
-  buildPremiumRoot();
-}
-// Ferme l'accès à l'heure d'expiration même si la page reste ouverte
-setInterval(()=>{if(compte)afficher()},60000);
-
-onAuthStateChanged(auth, user=>{
-  stopProfil();stopProfil=()=>{};
-  if(!user){compte=null;afficher();return}
-  compte={email:user.email,profil:null};afficher();
-  const moi=doc(db,'users',user.uid);
-  stopProfil=onSnapshot(moi, s=>{
-    if(s.exists()){compte={email:user.email,profil:s.data()};afficher();return}
-    if(s.metadata.fromCache)return;
-    setDoc(moi,{name:nomInscription||'Client',email:user.email,isPaid:false,createdAt:serverTimestamp()})
-      .catch(e=>{console.error(e);message('Ton profil n\'a pas pu être créé. Réessaie plus tard.')});
-  }, e=>{console.error(e);message('Ton compte n\'a pas pu être chargé.')});
-});
-
-window.FB={
-  register:(n,e,p)=>{nomInscription=n;return createUserWithEmailAndPassword(auth,e,p)},
-  login:(e,p)=>signInWithEmailAndPassword(auth,e,p),
-  reset:e=>sendPasswordResetEmail(auth,e),
-  logout:()=>signOut(auth),
-  payer:ref=>updateDoc(doc(db,'users',auth.currentUser.uid),{paiementRef:ref,paiementDate:serverTimestamp()})
 };
+// Application nommée : la session admin reste séparée du compte client du site
+const app = initializeApp(config, 'admin');
+isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
+const auth = getAuth(app), db = getFirestore(app);
+
+// ========= OUTILS =========
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aujourdhui = () => new Date().toLocaleDateString('fr-FR');
+let msgTimer;
+function message(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove('on'),3500)}
+// Fenêtre de confirmation : renvoie true si la personne accepte
+function demander({ titre, texte = '', action, danger = false }){
+  const d = $('dlg');
+  $('dlgTitre').textContent = titre; $('dlgTexte').textContent = texte; $('dlgTexte').hidden = !texte;
+  $('dlgOui').textContent = action; $('dlgOui').className = 'btn ' + (danger ? 'danger' : 'or');
+  return new Promise(ok => {
+    d.returnValue = '';
+    d.onclose = () => ok(d.returnValue === 'oui');
+    d.showModal(); $('dlgNon').focus();
+  });
+}
+$('dlgOui').onclick = () => $('dlg').close('oui');
+$('dlgNon').onclick = () => $('dlg').close('');
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) { const b = $('dlg').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('dlg').close(''); } });
+async function enregistrer(fn, ok){
+  try { await fn(); message(ok); return true; }
+  catch (e) {
+    console.error(e);
+    message(e.code === 'permission-denied' ? 'Refusé par les règles Firestore.' : 'Non enregistré. Vérifie ta connexion et réessaie.');
+    return false;
+  }
+}
+
+// ========= VALEURS DE DÉPART (tant que rien n'est publié) =========
+const ACTIFS = ["XAUUSD","EURUSD","GBPUSD","BTCUSD","NASDAQ"];
+const DEPART = {
+  free: [
+    {id:1,titre:"Bases du Trading",desc:"Intro débutant",fichier:"pdfs/gratuit1.pdf",duree:"45 min"},
+    {id:2,titre:"Risk Management",desc:"Gestion risque",fichier:"pdfs/gratuit2.pdf",duree:"30 min"},
+    {id:3,titre:"Support & Résistance",desc:"Niveaux clés",fichier:"pdfs/gratuit3.pdf",duree:"50 min"},
+    {id:4,titre:"Psychologie",desc:"Mindset gagnant",fichier:"pdfs/gratuit4.pdf",duree:"35 min"}
+  ],
+  premium: [
+    {id:1,titre:"SMC Avancé Complet",desc:"Smart Money Concept pro",fichier:"pdfs/smc-avance.pdf",duree:"2h10"},
+    {id:2,titre:"OR & Killzone PRO",desc:"Stratégie OR 7h-11h",fichier:"pdfs/or-pro.pdf",duree:"1h45"},
+    {id:3,titre:"Risk Management Elite",desc:"Modèle 1% pro",fichier:"pdfs/risk-pro.pdf",duree:"1h20"},
+    {id:4,titre:"Psychologie Elite",desc:"Journal mental",fichier:"pdfs/psy-pro.pdf",duree:"55 min"}
+  ]
+};
+const state = { freeSignal:null, premiumSignals:[], courses:{free:[],premium:[]}, publie:{free:false,premium:false}, users:[], membres:[] };
+
+// ========= RÔLES =========
+// Un document admins/{uid} sans champ "fonction" = propriétaire (créé dans la console Firebase).
+// Les mêmes droits sont imposés par firestore.rules : ici on ne fait que masquer.
+const ROLES = {
+  admin:        { nom:'Administrateur', desc:"Gère tout : signaux, cours, clients, et nomme les membres, sauf d'autres administrateurs.", pages:['signaux','cours','clients','equipe'] },
+  analyste:     { nom:'Analyste',       desc:'Publie les signaux gratuits et premium.', pages:['signaux'] },
+  formateur:    { nom:'Formateur',      desc:'Ajoute et supprime les cours.', pages:['cours'] },
+  gestionnaire: { nom:'Gestionnaire',   desc:'Voit les clients et valide les paiements.', pages:['clients'] }
+};
+const PROPRIO = { nom:'Propriétaire', pages:ROLES.admin.pages };
+let moi = null; // { uid, email, fonction }
+const infoRole = f => f === 'proprietaire' ? PROPRIO : ROLES[f];
+const peutVoir = p => !!infoRole(moi?.fonction)?.pages.includes(p);
+const rolesNommables = () => Object.keys(ROLES).filter(k => k !== 'admin' || moi?.fonction === 'proprietaire');
+
+// ========= CODES =========
+// Chaque code ouvre son propre accès, distinct du compte client. Le code n'est jamais enregistré en clair.
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const nouveauCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(n => ALPHABET[n % 32]).join('');
+const joliCode = c => c.match(/.{4}/g).join('-');
+const lireCode = t => { const c = t.toUpperCase().replace(/[\s-]/g, ''); return /^[A-HJ-NP-Z2-9]{12}$/.test(c) ? c : ''; };
+async function identifiantCode(email, code){
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email.trim().toLowerCase() + '|' + code));
+  return 'm' + [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('') + '@tradup-3f2b3.firebaseapp.com';
+}
+
+// ========= CONNEXION =========
+let unsubs = [], refus = '';
+let stopMoi = () => {};
+const clearSubs = () => { unsubs.forEach(f => f()); unsubs = []; };
+function showLoginBox(msg){ clearSubs(); $('adminPanel').hidden = true; $('loginBox').hidden = false; $('loginStatus').textContent = msg; }
+
+window.loginAdmin = async () => {
+  const email = $('adminEmail').value.trim(), pass = $('adminPass').value;
+  if (!email || !pass) { $('loginStatus').textContent = 'Remplis ton Gmail et ton code.'; return; }
+  refus = '';
+  $('loginStatus').textContent = 'Connexion en cours…';
+  try {
+    const code = lireCode(pass);
+    let ok = false;
+    if (code) try { await signInWithEmailAndPassword(auth, await identifiantCode(email, code), code); ok = true; }
+      catch (e) { if (['auth/too-many-requests','auth/network-request-failed'].includes(e.code)) throw e; }
+    if (!ok) await signInWithEmailAndPassword(auth, email, pass);
+    $('adminPass').value = '';
+  } catch (e) {
+    $('loginStatus').textContent = e.code === 'auth/too-many-requests' ? "Trop d'essais. Réessaie dans quelques minutes."
+      : e.code === 'auth/network-request-failed' ? 'Pas de connexion internet.' : 'Gmail ou code incorrect.';
+  }
+};
+window.logoutAdmin = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  stopMoi(); stopMoi = () => {};
+  moi = null;
+  if (!user) { showLoginBox(refus || 'Connecte-toi pour gérer le site.'); return; }
+  const refuser = t => { refus = t; signOut(auth); };
+  // Écoute en direct : un rôle changé ou retiré s'applique aussitôt
+  stopMoi = onSnapshot(doc(db, 'admins', user.uid), s => {
+    if (!s.exists() && s.metadata.fromCache) return;
+    const fonction = s.exists() && s.data().active === true ? (s.data().fonction ?? 'proprietaire') : null;
+    if (!infoRole(fonction)) { refuser(moi ? "Ton accès à l'admin a été retiré." : /^m[0-9a-f]{32}@/.test(user.email) ? "Ce code n'est plus valable. Demande un nouveau code à l'administrateur." : `Ce compte n'est pas dans l'équipe. Son identifiant : ${user.uid}`); return; }
+    if (moi?.fonction === fonction) return;
+    moi = { uid:user.uid, email:s.data().email || user.email, fonction };
+    ouvrirPanneau();
+  }, e => { console.error(e); refuser('Impossible de vérifier tes droits. Vérifie ta connexion et les règles Firestore.'); });
+});
+
+function ouvrirPanneau(){
+  $('loginBox').hidden = true; $('adminPanel').hidden = false;
+  $('session').textContent = `${moi.email}, ${infoRole(moi.fonction).nom}`;
+  document.querySelectorAll('.nav-links button').forEach(b => b.hidden = !peutVoir(b.dataset.page));
+  $('btnExport').hidden = !peutVoir('equipe');
+  $('m_role').innerHTML = rolesNommables().reverse().map(k => `<option value="${k}">${ROLES[k].nom}</option>`).join('');
+  decrireRole();
+  const active = document.querySelector('.page.active').id;
+  allerA(peutVoir(active) ? active : infoRole(moi.fonction).pages[0]);
+  startListeners();
+}
+
+function startListeners(){
+  clearSubs();
+  Object.assign(state, { users:[], membres:[] });
+  const err = e => { console.error(e); message('Lecture impossible : ' + (e.code || 'erreur')); };
+  const items = s => Array.isArray(s.data()?.items) ? s.data().items : [];
+  if (peutVoir('signaux')) unsubs.push(
+    onSnapshot(doc(db,'signals','free'), s => { state.freeSignal = s.exists() ? s.data() : null; fillFreeSignalForm(); }, err),
+    onSnapshot(doc(db,'signals','premium'), s => {
+      state.premiumSignals = items(s);
+      $('etatPremium').textContent = !s.exists() ? 'Rien de publié pour le moment.' : s.data().date ? `Publiés le ${s.data().date}` : 'Publiés';
+      fillPremiumSignalsForm();
+    }, err));
+  if (peutVoir('cours')) unsubs.push(...['free','premium'].map(k => onSnapshot(doc(db,'courses',k), s => {
+    state.publie[k] = s.exists(); state.courses[k] = s.exists() ? items(s) : DEPART[k]; renderCourses(k);
+  }, err)));
+  if (peutVoir('clients')) unsubs.push(onSnapshot(collection(db,'users'), s => {
+    state.users = s.docs.map(d => ({...d.data(), id:d.id})); renderUsers(); if (peutVoir('equipe')) renderMembres();
+  }, err));
+  if (peutVoir('equipe')) unsubs.push(onSnapshot(collection(db,'admins'), s => {
+    state.membres = s.docs.map(d => ({...d.data(), id:d.id})); renderMembres();
+  }, err));
+}
+
+// ========= PRIX =========
+const prix = id => $(id).value.trim().replace(/\s/g,'').replace(',','.');
+// Calcule le ratio et vérifie que stop et objectif sont du bon côté
+function analyse(type, e, sl, tp){
+  if (!e && !sl && !tp) return { vide:true, texte:'' };
+  if (![e,sl,tp].every(v => v !== '' && isFinite(v))) return { erreur:true, texte:'Entrée, stop loss et take profit sont obligatoires, en chiffres.' };
+  const [E,S,T] = [e,sl,tp].map(Number);
+  if (type === 'BUY' ? !(S < E && E < T) : !(T < E && E < S))
+    return { erreur:true, texte: type === 'BUY' ? "Pour un BUY : stop sous l'entrée, objectif au-dessus." : "Pour un SELL : stop au-dessus de l'entrée, objectif en dessous." };
+  const rr = '1:' + (Math.round(Math.abs(T-E)/Math.abs(E-S)*10)/10);
+  return { rr, texte:'Ratio calculé : ' + rr };
+}
+function noter(el, a){ el.textContent = a.texte; el.classList.toggle('alerte', !!a.erreur); }
+
+// ========= SIGNAL GRATUIT =========
+const lireCote = t => { const p = `f_${t}_`; return { entry:prix(p+'entry'), sl:prix(p+'sl'), tp:prix(p+'tp') }; };
+const analyseCote = t => { const c = lireCote(t); return analyse(t.toUpperCase(), c.entry, c.sl, c.tp); };
+function fillFreeSignalForm(){
+  const fs = state.freeSignal;
+  $('etatGratuit').textContent = fs ? `En ligne, publié le ${fs.date || '-'}` : 'Rien de publié pour le moment.';
+  $('f_actif').value = fs?.actif || 'XAUUSD';
+  ['buy','sell'].forEach(t => {
+    ['entry','sl','tp'].forEach(k => $(`f_${t}_${k}`).value = fs?.[t]?.[k] || '');
+    $(`f_${t}_active`).checked = fs ? Boolean(fs[t]?.active) : true;
+    noter($(`f_${t}_note`), analyseCote(t));
+  });
+}
+['buy','sell'].forEach(t => ['entry','sl','tp'].forEach(k => $(`f_${t}_${k}`).addEventListener('input', () => noter($(`f_${t}_note`), analyseCote(t)))));
+
+window.saveFreeSignal = () => {
+  const fs = { actif: $('f_actif').value.trim().toUpperCase() || 'XAUUSD', date: aujourdhui(), updatedAt: serverTimestamp() };
+  for (const t of ['buy','sell']) {
+    const a = analyseCote(t);
+    if (a.erreur) { message(`${t.toUpperCase()} : corrige les prix avant de publier.`); return; }
+    fs[t] = { ...lireCote(t), rr: a.rr || '', active: $(`f_${t}_active`).checked && !a.vide };
+  }
+  return enregistrer(() => setDoc(doc(db,'signals','free'), fs), 'Signal gratuit publié');
+};
+
+// ========= SIGNAUX PREMIUM =========
+const STATUTS = ['Live','Attente','Clôturé'];
+const statut = s => /live/i.test(s||'') ? 'Live' : /cl[oô]t/i.test(s||'') ? 'Clôturé' : 'Attente';
+const lirePremium = i => ({ actif:$(`ps_actif_${i}`).value.trim().toUpperCase(), type:$(`ps_type_${i}`).value, entry:prix(`ps_entry_${i}`), sl:prix(`ps_sl_${i}`), tp:prix(`ps_tp_${i}`), statut:$(`ps_statut_${i}`).value });
+const noterPremium = i => { const s = lirePremium(i), a = analyse(s.type, s.entry, s.sl, s.tp); noter($(`ps_note_${i}`), a); return a; };
+function fillPremiumSignalsForm(){
+  const opt = (l, v) => l.map(x => `<option ${x===v?'selected':''}>${x}</option>`).join('');
+  $('premiumSignalsForm').innerHTML = ACTIFS.map((a, i) => {
+    const s = state.premiumSignals[i] || { actif:a, type:'BUY' };
+    return `<div class="actif" data-i="${i}">
+      <label class="champ">Actif<input id="ps_actif_${i}" value="${esc(s.actif)}"></label>
+      <label class="champ">Type<select id="ps_type_${i}">${opt(['BUY','SELL'], s.type)}</select></label>
+      <label class="champ">Statut<select id="ps_statut_${i}">${opt(STATUTS, statut(s.statut))}</select></label>
+      <label class="champ">Entrée<input id="ps_entry_${i}" value="${esc(s.entry)}" inputmode="decimal"></label>
+      <label class="champ">Stop<input id="ps_sl_${i}" value="${esc(s.sl)}" inputmode="decimal"></label>
+      <label class="champ">Objectif<input id="ps_tp_${i}" value="${esc(s.tp)}" inputmode="decimal"></label>
+      <p class="note" id="ps_note_${i}"></p></div>`;
+  }).join('');
+  ACTIFS.forEach((_, i) => noterPremium(i));
+}
+$('premiumSignalsForm').addEventListener('input', e => { const l = e.target.closest('.actif'); if (l) noterPremium(l.dataset.i); });
+
+window.savePremiumSignals = () => {
+  const items = [];
+  for (let i = 0; i < ACTIFS.length; i++) {
+    const s = lirePremium(i), a = noterPremium(i);
+    if (a.erreur) { message(`${s.actif || 'Ligne ' + (i+1)} : corrige les prix avant de publier.`); return; }
+    items.push({ ...s, ...(a.vide ? {statut:'Attente'} : {}) });
+  }
+  return enregistrer(() => setDoc(doc(db,'signals','premium'), { items, date: aujourdhui(), updatedAt: serverTimestamp() }), 'Signaux premium publiés');
+};
+
+// ========= COURS =========
+['free','premium'].forEach(k => {
+  $('bloc'+k).innerHTML = `<h2>${k==='free'?'Cours gratuits':'Cours premium'}</h2><p class="sub" id="etat_${k}"></p>
+    <div class="rangs" id="liste_${k}"></div>
+    <form class="ajoutcours" onsubmit="event.preventDefault();addCourse('${k}')">
+      <label class="champ">Titre<input id="${k}_titre"></label>
+      <label class="champ">Description<input id="${k}_desc"></label>
+      <label class="champ">Fichier PDF<input id="${k}_fichier" placeholder="pdfs/nouveau-cours.pdf" autocapitalize="off"></label>
+      <label class="champ">Durée<input id="${k}_duree" placeholder="45 min"></label>
+      <div><button class="btn or">Ajouter le cours</button></div>
+    </form>`;
+});
+const publierCours = (k, items, ok) => enregistrer(() => setDoc(doc(db,'courses',k), { items, updatedAt: serverTimestamp() }), ok);
+function renderCourses(k){
+  const l = state.courses[k];
+  $('etat_'+k).innerHTML = state.publie[k] ? `${l.length} cours en ligne`
+    : `Liste de départ, pas encore publiée. <button class="lien" onclick="publierListe('${k}')">Publier cette liste</button>`;
+  $('liste_'+k).innerHTML = l.map(c => `<div class="rang"><div><b>${esc(c.titre)}</b><small>${esc(c.fichier)}, ${esc(c.duree)}</small></div>
+    <button class="lien" onclick="delCourse('${k}',${Number(c.id)})">Supprimer</button></div>`).join('') || '<p class="vide">Aucun cours. Ajoute le premier ci-dessous.</p>';
+}
+window.publierListe = k => publierCours(k, state.courses[k], 'Liste publiée');
+window.addCourse = async k => {
+  const v = n => $(`${k}_${n}`).value.trim();
+  const item = { id: Date.now(), titre: v('titre'), desc: v('desc'), fichier: v('fichier'), duree: v('duree') || (k==='free' ? '30 min' : '1h') };
+  if (!item.titre || !item.fichier) { message('Le titre et le fichier sont obligatoires.'); return; }
+  if (await publierCours(k, [...state.courses[k], item], 'Cours ajouté')) ['titre','desc','fichier','duree'].forEach(n => $(`${k}_${n}`).value = '');
+};
+window.delCourse = async (k, id) => {
+  const c = state.courses[k].find(x => x.id === id);
+  if (!c || !await demander({ titre:'Supprimer ce cours ?', texte:`« ${c.titre} » ne sera plus visible sur le site.`, action:'Supprimer', danger:true })) return;
+  return publierCours(k, state.courses[k].filter(x => x.id !== id), 'Cours supprimé');
+};
+
+// ========= CLIENTS =========
+const JOUR = 86400000;
+const finAcces = u => u.isPaid && u.expireAt?.toMillis ? u.expireAt.toMillis() : 0;
+const estPaye = u => finAcces(u) > Date.now();
+function renderUsers(){
+  // Les paiements à vérifier d'abord
+  const l = [...state.users].sort((a,b) => (!!b.paiementRef - !!a.paiementRef) || (estPaye(b) - estPaye(a)));
+  const attente = l.filter(u => u.paiementRef).length;
+  $('etatClients').textContent = `${l.length} inscrit${l.length>1?'s':''}, ${l.filter(estPaye).length} avec accès, ${attente} paiement${attente>1?'s':''} à vérifier`;
+  $('usersAdmin').innerHTML = l.map(u => {
+    const p = estPaye(u);
+    return `<div class="rang client" data-id="${esc(u.id)}"><div><b>${esc(u.name||'Client')}</b><small>${esc(u.email||u.id)}</small>
+      <small>${p ? `<span class="buy">Accès jusqu'au ${new Date(finAcces(u)).toLocaleDateString('fr-FR')}</span>` : 'Pas d\'accès premium'}</small>
+      ${u.paiementRef ? `<small class="ref">Référence Wave à vérifier : ${esc(u.paiementRef)}</small>` : ''}</div>
+      <div class="actions"><button class="btn ${u.paiementRef?'or':''}" data-act="valider">${p?'Prolonger de 30 jours':'Valider 30 jours'}</button>
+      ${p ? '<button class="lien" data-act="retirer">Retirer</button>' : ''}${peutVoir('equipe') ? '<button class="lien" data-act="supprimer">Supprimer</button>' : ''}</div></div>`;
+  }).join('') || '<p class="vide">Aucun client inscrit pour le moment.</p>';
+}
+$('usersAdmin').addEventListener('click', async e => {
+  const act = e.target.dataset.act; if (!act) return;
+  const u = state.users.find(x => x.id === e.target.closest('.client').dataset.id); if (!u) return;
+  const ref = doc(db, 'users', u.id), nom = u.name || u.email || 'ce client';
+  if (act === 'valider') {
+    const fin = new Date(Math.max(Date.now(), finAcces(u)) + 30*JOUR);
+    e.target.disabled = true;
+    enregistrer(() => updateDoc(ref, { isPaid:true, expireAt:Timestamp.fromDate(fin), dateExpiration:fin.toISOString(), paiementRef:'', dernierPaiement:u.paiementRef||u.dernierPaiement||'' }), `Accès ouvert jusqu'au ${fin.toLocaleDateString('fr-FR')}`)
+      .then(() => { e.target.disabled = false; });
+  }
+  if (act === 'retirer' && await demander({ titre:"Retirer l'accès premium ?", texte:`${nom} ne verra plus les signaux et cours premium.`, action:'Retirer', danger:true }))
+    enregistrer(() => updateDoc(ref, { isPaid:false, expireAt:Timestamp.now(), dateExpiration:new Date().toISOString() }), 'Accès retiré');
+  if (act === 'supprimer' && await demander({ titre:'Supprimer ce client ?', texte:`Le profil de ${nom} sera supprimé et son accès premium perdu.`, action:'Supprimer', danger:true }))
+    enregistrer(() => deleteDoc(ref), 'Profil supprimé');
+});
+
+// ========= ÉQUIPE =========
+const fonctionDe = m => m.fonction ?? 'proprietaire';
+const ecrireMembre = (id, name, email, fonction, ok) => enregistrer(() => setDoc(doc(db,'admins',id), { active:true, fonction, name, email, nommePar:moi.email, updatedAt:serverTimestamp() }), ok);
+const ficheMembre = m => { const u = state.users.find(x => x.id === m.id); return { nom: m.name || (u?.name !== 'Client' && u?.name) || (fonctionDe(m) === 'proprietaire' ? 'Propriétaire' : 'Membre'), email: m.email || u?.email || (m.id === moi.uid ? moi.email : '') }; };
+
+function renderMembres(){
+  const ordre = ['proprietaire', ...Object.keys(ROLES)];
+  $('membres').innerHTML = [...state.membres].sort((a,b) => ordre.indexOf(fonctionDe(a)) - ordre.indexOf(fonctionDe(b))).map(m => {
+    const f = fonctionDe(m), { nom, email } = ficheMembre(m), roles = rolesNommables();
+    const modifiable = m.id !== moi.uid && roles.includes(f);
+    return `<div class="rang client" data-id="${esc(m.id)}"><div><b>${esc(nom)}${m.id === moi.uid ? ' (toi)' : ''}</b><small>${esc(email || m.id)}</small></div>
+      ${modifiable ? `<div class="actions"><div class="champ"><select aria-label="Rôle de ${esc(nom)}">${roles.map(k => `<option value="${k}" ${k===f?'selected':''}>${ROLES[k].nom}</option>`).join('')}</select></div><button class="lien" data-act="code">Nouveau code</button><button class="lien" data-act="retirer">Retirer</button></div>`
+        : `<span class="note">${esc(infoRole(f)?.nom || f)}${m.active === true ? '' : ', désactivé'}</span>`}</div>`;
+  }).join('');
+}
+function decrireRole(){ $('m_desc').textContent = ROLES[$('m_role').value]?.desc || ''; }
+$('m_role').addEventListener('change', decrireRole);
+
+// Crée l'accès lié au code, puis la fiche du membre. ancienId : fiche remplacée, son ancien code cesse de marcher.
+async function ouvrirCode(nom, email, f, ancienId){
+  const code = nouveauCode();
+  const app2 = initializeApp(config, 'creation-' + Date.now());
+  let compte = null;
+  try {
+    const auth2 = initializeAuth(app2, { persistence: inMemoryPersistence });
+    compte = (await createUserWithEmailAndPassword(auth2, await identifiantCode(email, code), code)).user;
+    const lot = writeBatch(db);
+    lot.set(doc(db,'admins',compte.uid), { active:true, fonction:f, name:nom, email, nommePar:moi.email, updatedAt:serverTimestamp() });
+    if (ancienId) lot.delete(doc(db,'admins',ancienId));
+    await lot.commit();
+  } catch (e) {
+    console.error(e);
+    if (compte) await deleteUser(compte).catch(() => {});
+    message(e.code === 'permission-denied' ? 'Refusé par les règles Firestore.'
+      : e.code === 'auth/operation-not-allowed' ? 'Active la connexion Email/Password dans Firebase.'
+      : e.code === 'auth/too-many-requests' ? 'Trop de codes créés. Réessaie dans quelques minutes.'
+      : "Le code n'a pas pu être créé. Vérifie ta connexion et réessaie.");
+    return false;
+  } finally { deleteApp(app2).catch(() => {}); }
+  montrerCode(nom, email, f, joliCode(code));
+  return true;
+}
+function montrerCode(nom, email, f, code){
+  const b = $('codeEnvoi'), texte = `Ton accès TRADUP Admin (${ROLES[f].nom})\nLien : ${location.origin + location.pathname}\nGmail : ${email}\nCode : ${code}`;
+  $('codeTitre').textContent = `Code de ${nom}`;
+  $('codeTexte').textContent = `${email}\n${ROLES[f].nom}`;
+  $('codeValeur').textContent = code;
+  b.textContent = navigator.share ? 'Envoyer' : 'Copier';
+  b.onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ text: texte });
+      else { await navigator.clipboard.writeText(texte); b.textContent = 'Copié'; }
+    } catch (e) { if (e.name !== 'AbortError') b.textContent = 'Copie le code à la main'; }
+  };
+  $('dlgCode').showModal();
+}
+window.creerMembre = async () => {
+  const nom = $('m_nom').value.trim(), email = $('m_email').value.trim().toLowerCase(), f = $('m_role').value;
+  if (!nom || !/^\S+@\S+\.\S+$/.test(email)) { message('Remplis le nom et un Gmail valide.'); return; }
+  if (state.membres.some(m => ficheMembre(m).email.toLowerCase() === email)) { message("Cette personne est déjà dans l'équipe. Utilise « Nouveau code » dans la liste."); return; }
+  $('m_btn').disabled = true;
+  if (await ouvrirCode(nom, email, f)) { $('m_nom').value = ''; $('m_email').value = ''; }
+  $('m_btn').disabled = false;
+};
+$('membres').addEventListener('change', async e => {
+  const m = state.membres.find(x => x.id === e.target.closest('.client')?.dataset.id); if (!m) return;
+  const { nom, email } = ficheMembre(m), f = e.target.value;
+  if (!await demander({ titre:`${nom} devient ${ROLES[f].nom} ?`, texte:ROLES[f].desc, action:'Changer le rôle' })
+    || !await ecrireMembre(m.id, nom, email, f, `${nom} est maintenant ${ROLES[f].nom}`)) renderMembres();
+});
+$('membres').addEventListener('click', async e => {
+  const act = e.target.dataset.act; if (!act) return;
+  const m = state.membres.find(x => x.id === e.target.closest('.client').dataset.id); if (!m) return;
+  const { nom, email } = ficheMembre(m);
+  if (act === 'retirer' && await demander({ titre:`Retirer ${nom} de l'équipe ?`, texte:"Son accès à l'admin s'arrête tout de suite.", action:'Retirer', danger:true }))
+    enregistrer(() => deleteDoc(doc(db,'admins',m.id)), `${nom} ne fait plus partie de l'équipe`);
+  if (act === 'code') {
+    if (!email) { message("L'email de ce membre est inconnu. Retire-le puis recrée-le."); return; }
+    if (await demander({ titre:`Nouveau code pour ${nom} ?`, texte:"Son accès actuel s'arrête tout de suite. Il devra se connecter avec le nouveau code.", action:'Créer le code' }))
+      ouvrirCode(nom, email, fonctionDe(m), m.id);
+  }
+});
+
+window.exportData = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `tradup_sauvegarde_${new Date().toISOString().split('T')[0]}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+// ========= NAVIGATION =========
+function allerA(p){
+  document.querySelectorAll('.nav-links button').forEach(x => x.classList.toggle('active', x.dataset.page === p));
+  document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === p));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.nav-links button').forEach(b => b.addEventListener('click', () => allerA(b.dataset.page)));
 </script>
 </body>
 </html>
