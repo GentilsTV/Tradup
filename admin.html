@@ -68,6 +68,12 @@ nav{position:sticky;top:0;z-index:99;background:var(--fond);border-bottom:1px so
 
 
 /* Admin */
+.session{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:960px;margin:auto;padding:12px 20px 0;font-size:14px;color:var(--gris)}
+.session span{min-width:0;overflow-wrap:anywhere}
+.session .lien{flex-shrink:0}
+.actions .champ{width:190px}
+.actions .champ select{margin-top:0}
+.roles{margin:12px 0 0;font-size:14px;color:var(--gris);min-height:21px}
 body{-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
 .logo small{font-weight:400;font-size:14px;color:var(--gris);margin-left:8px;letter-spacing:0}
@@ -98,15 +104,18 @@ body{-webkit-user-select:text;user-select:text}
 #msg.on{visibility:visible;opacity:1}
 @media(max-width:700px){
   .nav-in{height:56px}
-  .nav-links{gap:16px}
-  .wrap{padding-top:24px}
+  .nav-links{gap:15px}
+  .logo small{display:none}
+  .wrap{padding-top:16px}
   h1{font-size:28px}
+  .actions .champ{flex:1;width:auto}
   .deux{gap:20px}
   .actif{grid-template-columns:1fr 1fr 1fr}
   .ajoutcours{grid-template-columns:1fr}
   .valider{width:100%}
   .client{flex-direction:column;align-items:stretch;gap:10px}
 }
+@media(max-width:400px){.nav-in{gap:10px}.nav-links{gap:12px}.nav-links button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -126,12 +135,14 @@ body{-webkit-user-select:text;user-select:text}
     <button data-page="signaux" class="active">Signaux</button>
     <button data-page="cours">Cours</button>
     <button data-page="clients">Clients</button>
+    <button data-page="equipe">Équipe</button>
   </div>
 </div></nav>
+<div class="session"><span id="session"></span><button class="lien" onclick="logoutAdmin()">Déconnexion</button></div>
 
 <!-- SIGNAUX -->
 <section id="signaux" class="page active"><div class="wrap">
-  <div class="tete"><div><h1>Signal gratuit</h1><p class="sub" id="etatGratuit"></p></div><button class="lien" onclick="logoutAdmin()">Déconnexion</button></div>
+  <div class="tete"><div><h1>Signal gratuit</h1><p class="sub" id="etatGratuit"></p></div></div>
   <label class="champ court">Actif<input id="f_actif"></label>
   <div class="deux">
     <div class="cote"><h3 class="buy">BUY</h3>
@@ -168,8 +179,25 @@ body{-webkit-user-select:text;user-select:text}
 
 <!-- CLIENTS -->
 <section id="clients" class="page"><div class="wrap">
-  <div class="tete"><div><h1>Clients</h1><p class="sub" id="etatClients"></p></div><button class="lien" onclick="exportData()">Exporter en JSON</button></div>
+  <div class="tete"><div><h1>Clients</h1><p class="sub" id="etatClients"></p></div><button class="lien" id="btnExport" onclick="exportData()">Exporter en JSON</button></div>
   <div id="usersAdmin" class="rangs"></div>
+</div></section>
+
+<!-- ÉQUIPE -->
+<section id="equipe" class="page"><div class="wrap">
+  <h1>Équipe</h1><p class="sub">Chaque membre voit seulement ce que son rôle permet.</p>
+  <div id="membres" class="rangs"></div>
+  <div class="bloc">
+    <h2>Nommer un membre</h2>
+    <p class="sub">La personne doit d'abord créer son compte sur le site, dans l'onglet Premium.</p>
+    <form class="ajoutcours" onsubmit="event.preventDefault();nommer()">
+      <label class="champ">Email du compte<input id="m_email" type="email" list="m_liste" autocomplete="off" autocapitalize="off"></label>
+      <datalist id="m_liste"></datalist>
+      <label class="champ">Rôle<select id="m_role"></select></label>
+      <p class="roles" id="m_desc" style="margin:0;grid-column:1/-1"></p>
+      <div><button class="btn or valider" style="margin-top:0">Nommer</button></div>
+    </form>
+  </div>
 </div></section>
 </div>
 
@@ -179,7 +207,7 @@ body{-webkit-user-select:text;user-select:text}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCJQdnuaSSZYWEc5bP5JWKxSBgTmDhrxJY",
@@ -224,10 +252,26 @@ const DEPART = {
     {id:4,titre:"Psychologie Elite",desc:"Journal mental",fichier:"pdfs/psy-pro.pdf",duree:"55 min"}
   ]
 };
-const state = { freeSignal:null, premiumSignals:[], courses:{free:[],premium:[]}, publie:{free:false,premium:false}, users:[] };
+const state = { freeSignal:null, premiumSignals:[], courses:{free:[],premium:[]}, publie:{free:false,premium:false}, users:[], membres:[] };
+
+// ========= RÔLES =========
+// Un document admins/{uid} sans champ "fonction" = propriétaire (créé dans la console Firebase).
+// Les mêmes droits sont imposés par firestore.rules : ici on ne fait que masquer.
+const ROLES = {
+  admin:        { nom:'Administrateur', desc:"Gère tout : signaux, cours, clients, et nomme les membres, sauf d'autres administrateurs.", pages:['signaux','cours','clients','equipe'] },
+  analyste:     { nom:'Analyste',       desc:'Publie les signaux gratuits et premium.', pages:['signaux'] },
+  formateur:    { nom:'Formateur',      desc:'Ajoute et supprime les cours.', pages:['cours'] },
+  gestionnaire: { nom:'Gestionnaire',   desc:'Voit les clients et valide les paiements.', pages:['clients'] }
+};
+const PROPRIO = { nom:'Propriétaire', pages:ROLES.admin.pages };
+let moi = null; // { uid, email, fonction }
+const infoRole = f => f === 'proprietaire' ? PROPRIO : ROLES[f];
+const peutVoir = p => !!infoRole(moi?.fonction)?.pages.includes(p);
+const rolesNommables = () => Object.keys(ROLES).filter(k => k !== 'admin' || moi?.fonction === 'proprietaire');
 
 // ========= CONNEXION =========
 let unsubs = [], refus = '';
+let stopMoi = () => {};
 const clearSubs = () => { unsubs.forEach(f => f()); unsubs = []; };
 function showLoginBox(msg){ clearSubs(); $('adminPanel').hidden = true; $('loginBox').hidden = false; $('loginStatus').textContent = msg; }
 
@@ -244,32 +288,55 @@ window.loginAdmin = async () => {
 };
 window.logoutAdmin = () => signOut(auth);
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth, user => {
+  stopMoi(); stopMoi = () => {};
+  moi = null;
   if (!user) { showLoginBox(refus || 'Connecte-toi pour gérer le site.'); return; }
-  try {
-    const snap = await getDoc(doc(db, 'admins', user.uid));
-    if (snap.exists() && snap.data().active === true) { $('loginBox').hidden = true; $('adminPanel').hidden = false; startListeners(); return; }
-    refus = `Ce compte n'est pas admin. Son identifiant : ${user.uid}`;
-  } catch (e) { console.error(e); refus = 'Impossible de vérifier tes droits. Vérifie ta connexion et les règles Firestore.'; }
-  await signOut(auth);
+  const refuser = t => { refus = t; signOut(auth); };
+  // Écoute en direct : un rôle changé ou retiré s'applique aussitôt
+  stopMoi = onSnapshot(doc(db, 'admins', user.uid), s => {
+    if (!s.exists() && s.metadata.fromCache) return;
+    const fonction = s.exists() && s.data().active === true ? (s.data().fonction ?? 'proprietaire') : null;
+    if (!infoRole(fonction)) { refuser(moi ? "Ton accès à l'admin a été retiré." : `Ce compte n'est pas dans l'équipe. Son identifiant : ${user.uid}`); return; }
+    if (moi?.fonction === fonction) return;
+    moi = { uid:user.uid, email:user.email, fonction };
+    ouvrirPanneau();
+  }, e => { console.error(e); refuser('Impossible de vérifier tes droits. Vérifie ta connexion et les règles Firestore.'); });
 });
+
+function ouvrirPanneau(){
+  $('loginBox').hidden = true; $('adminPanel').hidden = false;
+  $('session').textContent = `${moi.email}, ${infoRole(moi.fonction).nom}`;
+  document.querySelectorAll('.nav-links button').forEach(b => b.hidden = !peutVoir(b.dataset.page));
+  $('btnExport').hidden = !peutVoir('equipe');
+  $('m_role').innerHTML = rolesNommables().reverse().map(k => `<option value="${k}">${ROLES[k].nom}</option>`).join('');
+  decrireRole();
+  const active = document.querySelector('.page.active').id;
+  allerA(peutVoir(active) ? active : infoRole(moi.fonction).pages[0]);
+  startListeners();
+}
 
 function startListeners(){
   clearSubs();
+  Object.assign(state, { users:[], membres:[] });
   const err = e => { console.error(e); message('Lecture impossible : ' + (e.code || 'erreur')); };
   const items = s => Array.isArray(s.data()?.items) ? s.data().items : [];
-  unsubs.push(
+  if (peutVoir('signaux')) unsubs.push(
     onSnapshot(doc(db,'signals','free'), s => { state.freeSignal = s.exists() ? s.data() : null; fillFreeSignalForm(); }, err),
     onSnapshot(doc(db,'signals','premium'), s => {
       state.premiumSignals = items(s);
       $('etatPremium').textContent = !s.exists() ? 'Rien de publié pour le moment.' : s.data().date ? `Publiés le ${s.data().date}` : 'Publiés';
       fillPremiumSignalsForm();
-    }, err),
-    ...['free','premium'].map(k => onSnapshot(doc(db,'courses',k), s => {
-      state.publie[k] = s.exists(); state.courses[k] = s.exists() ? items(s) : DEPART[k]; renderCourses(k);
-    }, err)),
-    onSnapshot(collection(db,'users'), s => { state.users = s.docs.map(d => ({...d.data(), id:d.id})); renderUsers(); }, err)
-  );
+    }, err));
+  if (peutVoir('cours')) unsubs.push(...['free','premium'].map(k => onSnapshot(doc(db,'courses',k), s => {
+    state.publie[k] = s.exists(); state.courses[k] = s.exists() ? items(s) : DEPART[k]; renderCourses(k);
+  }, err)));
+  if (peutVoir('clients')) unsubs.push(onSnapshot(collection(db,'users'), s => {
+    state.users = s.docs.map(d => ({...d.data(), id:d.id})); renderUsers(); if (peutVoir('equipe')) renderMembres();
+  }, err));
+  if (peutVoir('equipe')) unsubs.push(onSnapshot(collection(db,'admins'), s => {
+    state.membres = s.docs.map(d => ({...d.data(), id:d.id})); renderMembres();
+  }, err));
 }
 
 // ========= PRIX =========
@@ -391,7 +458,7 @@ function renderUsers(){
       <small>${p ? `<span class="buy">Accès jusqu'au ${new Date(finAcces(u)).toLocaleDateString('fr-FR')}</span>` : 'Pas d\'accès premium'}</small>
       ${u.paiementRef ? `<small class="ref">Référence Wave à vérifier : ${esc(u.paiementRef)}</small>` : ''}</div>
       <div class="actions"><button class="btn ${u.paiementRef?'or':''}" data-act="valider">${p?'Prolonger de 30 jours':'Valider 30 jours'}</button>
-      ${p ? '<button class="lien" data-act="retirer">Retirer</button>' : ''}<button class="lien" data-act="supprimer">Supprimer</button></div></div>`;
+      ${p ? '<button class="lien" data-act="retirer">Retirer</button>' : ''}${peutVoir('equipe') ? '<button class="lien" data-act="supprimer">Supprimer</button>' : ''}</div></div>`;
   }).join('') || '<p class="vide">Aucun client inscrit pour le moment.</p>';
 }
 $('usersAdmin').addEventListener('click', e => {
@@ -410,6 +477,47 @@ $('usersAdmin').addEventListener('click', e => {
     enregistrer(() => deleteDoc(ref), 'Profil supprimé');
 });
 
+// ========= ÉQUIPE =========
+const fonctionDe = m => m.fonction ?? 'proprietaire';
+const ecrireMembre = (id, name, email, fonction, ok) => enregistrer(() => setDoc(doc(db,'admins',id), { active:true, fonction, name, email, nommePar:moi.email, updatedAt:serverTimestamp() }), ok);
+const ficheMembre = m => { const u = state.users.find(x => x.id === m.id); return { nom: m.name || u?.name || 'Membre', email: m.email || u?.email || (m.id === moi.uid ? moi.email : '') }; };
+
+function renderMembres(){
+  const ordre = ['proprietaire', ...Object.keys(ROLES)];
+  $('membres').innerHTML = [...state.membres].sort((a,b) => ordre.indexOf(fonctionDe(a)) - ordre.indexOf(fonctionDe(b))).map(m => {
+    const f = fonctionDe(m), { nom, email } = ficheMembre(m), roles = rolesNommables();
+    const modifiable = m.id !== moi.uid && roles.includes(f);
+    return `<div class="rang client" data-id="${esc(m.id)}"><div><b>${esc(nom)}${m.id === moi.uid ? ' (toi)' : ''}</b><small>${esc(email || m.id)}</small></div>
+      ${modifiable ? `<div class="actions"><div class="champ"><select aria-label="Rôle de ${esc(nom)}">${roles.map(k => `<option value="${k}" ${k===f?'selected':''}>${ROLES[k].nom}</option>`).join('')}</select></div><button class="lien" data-act="retirer">Retirer</button></div>`
+        : `<span class="note">${esc(infoRole(f)?.nom || f)}${m.active === true ? '' : ', désactivé'}</span>`}</div>`;
+  }).join('');
+  const deja = new Set(state.membres.map(m => m.id));
+  $('m_liste').innerHTML = state.users.filter(u => !deja.has(u.id)).map(u => `<option value="${esc(u.email)}">${esc(u.name)}</option>`).join('');
+}
+function decrireRole(){ $('m_desc').textContent = ROLES[$('m_role').value]?.desc || ''; }
+$('m_role').addEventListener('change', decrireRole);
+
+window.nommer = async () => {
+  const email = $('m_email').value.trim().toLowerCase(), f = $('m_role').value;
+  if (!email) { message("Écris l'email de la personne."); return; }
+  const u = state.users.find(x => (x.email || '').toLowerCase() === email);
+  if (!u) { message("Aucun compte avec cet email. La personne doit d'abord s'inscrire sur le site."); return; }
+  if (state.membres.some(m => m.id === u.id)) { message("Cette personne est déjà dans l'équipe. Change son rôle dans la liste."); return; }
+  if (!confirm(`Nommer ${u.name || email} (${email}) ${ROLES[f].nom} ?\n\n${ROLES[f].desc}`)) return;
+  if (await ecrireMembre(u.id, u.name || '', u.email, f, `${u.name || email} est maintenant ${ROLES[f].nom}`)) $('m_email').value = '';
+};
+$('membres').addEventListener('change', async e => {
+  const m = state.membres.find(x => x.id === e.target.closest('.client')?.dataset.id); if (!m) return;
+  const { nom, email } = ficheMembre(m), f = e.target.value;
+  if (!confirm(`Donner le rôle ${ROLES[f].nom} à ${nom} ?\n\n${ROLES[f].desc}`) || !await ecrireMembre(m.id, nom, email, f, `${nom} est maintenant ${ROLES[f].nom}`)) renderMembres();
+});
+$('membres').addEventListener('click', e => {
+  if (e.target.dataset.act !== 'retirer') return;
+  const m = state.membres.find(x => x.id === e.target.closest('.client').dataset.id); if (!m) return;
+  const { nom } = ficheMembre(m);
+  if (confirm(`Retirer ${nom} de l'équipe ? Son compte client reste actif.`)) enregistrer(() => deleteDoc(doc(db,'admins',m.id)), `${nom} ne fait plus partie de l'équipe`);
+});
+
 window.exportData = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
   const a = document.createElement('a');
@@ -418,11 +526,12 @@ window.exportData = () => {
 };
 
 // ========= NAVIGATION =========
-document.querySelectorAll('.nav-links button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.nav-links button').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.page').forEach(s => s.classList.toggle('active', s.id === b.dataset.page));
+function allerA(p){
+  document.querySelectorAll('.nav-links button').forEach(x => x.classList.toggle('active', x.dataset.page === p));
+  document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === p));
   window.scrollTo(0, 0);
-}));
+}
+document.querySelectorAll('.nav-links button').forEach(b => b.addEventListener('click', () => allerA(b.dataset.page)));
 </script>
 </body>
 </html>
